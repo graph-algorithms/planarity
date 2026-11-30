@@ -8,7 +8,7 @@ import planarity
 try:
     from sphinx.application import Sphinx
     TEST_ENV_HAS_SPHINX = True
-except ImportError as sphinx_import_error:
+except ImportError:
     TEST_ENV_HAS_SPHINX = False
 
 @pytest.mark.skipif(
