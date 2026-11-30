@@ -1931,6 +1931,7 @@ cdef class Graph:
 
         Raises:
             ValueError: if ``fileName`` contains a null byte.
+            ValueError: if ``fileName`` cannot be encoded as ``UTF-8`` bytes.
             RuntimeError: if the C-layer ``graphLib`` version of this function
                 fails.
         """
@@ -1943,7 +1944,14 @@ cdef class Graph:
             )
 
         # Convert Python str to UTF-8 encoded bytes, and then to const char *
-        encoded = fileName.encode('utf-8')
+        try:
+            encoded = fileName.encode('utf-8')
+        except UnicodeEncodeError as path_encode_error:
+            raise ValueError(
+                "gp_Read() failed due to error encountered while encoding "
+                f"fileName: '{fileName}'"
+            ) from path_encode_error
+
         encodedFileName = encoded
 
         result = graphLib.gp_Read(self._theGraph, encodedFileName)
@@ -1983,6 +1991,7 @@ cdef class Graph:
             ValueError: if ``writeMode`` is not ``WRITE_ADJLIST``,
                 ``WRITE_ADJMATRIX``, ``WRITE_G6``, or ``WRITE_GRAPHML``.
             ValueError: if ``fileName`` contains a null byte.
+            ValueError: if ``fileName`` cannot be encoded as ``UTF-8`` bytes.
             RuntimeError: if the C-layer ``graphLib`` version of this function
                 fails.
         """
@@ -2000,7 +2009,14 @@ cdef class Graph:
             )
 
         # Convert Python str to UTF-8 encoded bytes, and then to const char *
-        encoded = fileName.encode('utf-8')
+        try:
+            encoded = fileName.encode('utf-8')
+        except UnicodeEncodeError as path_encode_error:
+            raise ValueError(
+                "gp_Write() failed due to error encountered while encoding "
+                f"fileName: '{fileName}'"
+            ) from path_encode_error
+
         encodedFileName = encoded
 
         result = graphLib.gp_Write(self._theGraph, encodedFileName, writeMode)
@@ -2718,6 +2734,8 @@ cdef class Graph:
 
         Raises:
             ValueError: if ``theFileName`` contains a null byte.
+            ValueError: if ``theFileName`` cannot be encoded as ``UTF-8``
+                bytes.
             RuntimeError: if the C-layer ``graphLib`` version of this function
                 fails.
         """
@@ -2731,7 +2749,14 @@ cdef class Graph:
             )
 
         # Convert Python str to UTF-8 encoded bytes, and then to const char *
-        encoded = theFileName.encode('utf-8')
+        try:
+            encoded = theFileName.encode('utf-8')
+        except UnicodeEncodeError as path_encode_error:
+            raise ValueError(
+                "gp_DrawPlanar_RenderToFile() failed due to error encountered "
+                f"while encoding theFileName: '{theFileName}'"
+            ) from path_encode_error
+
         encodedFileName = encoded
 
         result = graphLib.gp_DrawPlanar_RenderToFile(
