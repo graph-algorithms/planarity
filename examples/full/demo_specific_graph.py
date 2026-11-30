@@ -129,6 +129,10 @@ def specific_graph(
         graph_for_embedding.gp_Write(str(outfile), output_mode)
 
     if embed_result == OK and command == "d":
+        # gp_Embed() leaves the vertices sorted by DFI; restore the original
+        # vertex order so the rendition is labelled with the input graph's
+        # vertex indexes.
+        graph_for_embedding.gp_SortVertices()
         choice = input(
             "Do you wish to render the drawing to screen (s) "
             "or file (f)? (Select any other input to dismiss.)\n\t"
