@@ -40,8 +40,10 @@ cdef int gp_GetVertexOutDegree(graphP theGraph, int v)
 
 cdef int gp_AddEdge(graphP theGraph, int u, int ulink, int v, int vlink)
 cdef int gp_DynamicAddEdge(graphP theGraph, int u, int ulink, int v, int vlink)
-cdef int gp_InsertEdge(graphP theGraph, int u, int e_u, int e_ulink, int v, int e_v, int e_vlink)
-cdef int gp_DynamicInsertEdge(graphP theGraph, int u, int e_u, int e_ulink, int v, int e_v, int e_vlink)
+cdef int gp_InsertEdge(graphP theGraph, int u, int e_u, int e_ulink, int v,
+                       int e_v, int e_vlink)
+cdef int gp_DynamicInsertEdge(graphP theGraph, int u, int e_u, int e_ulink, int v,
+                              int e_v, int e_vlink)
 cdef int gp_DeleteEdge(graphP theGraph, int e)
 cdef int gp_ClearEdgeDirectionFlags(graphP theGraph)
 cdef int gp_TransposeDirectedGraph(graphP theGraph)
@@ -167,8 +169,10 @@ cdef void g6_FreeReader(G6ReadIteratorP *pG6ReadIterator)
 # Surfaced from planarity/c/graphLib/io/g6-write-iterator.h
 cdef int g6_NewWriter(G6WriteIteratorP *pG6WriteIterator, graphP theGraph)
 
-cdef int g6_InitWriterWithString(G6WriteIteratorP theG6WriteIterator, char **pOutputString)
-cdef int g6_InitWriterWithFileName(G6WriteIteratorP theG6WriteIterator, char *outputFileName)
+cdef int g6_InitWriterWithString(G6WriteIteratorP theG6WriteIterator,
+                                 char **pOutputString)
+cdef int g6_InitWriterWithFileName(G6WriteIteratorP theG6WriteIterator,
+                                   char *outputFileName)
 
 cdef void g6_SetOutputErrorFlag(G6WriteIteratorP theG6WriteIterator)
 
