@@ -1,3 +1,5 @@
 networkx==3.5
 matplotlib==3.11.2
 pytest==9.2.0
+sphinx==8.2.3; python_version < "3.13"
+sphinx==9.2.0; python_version >= "3.13"
