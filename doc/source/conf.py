@@ -26,37 +26,37 @@ release = '1.0.0'
 
 # Add any Sphinx extension module names here, as strings
 extensions = [
-    'sphinx.ext.apidoc',
-    'sphinx.ext.autodoc',
-    'sphinx.ext.intersphinx',
-    'sphinx.ext.napoleon',
+ 'sphinx.ext.apidoc',
+ 'sphinx.ext.autodoc',
+ 'sphinx.ext.intersphinx',
+ 'sphinx.ext.napoleon',
 ]
 
 templates_path = ['_templates']
 exclude_patterns = []
 
 apidoc_modules = [
-    {
-        'path': '../../planarity/',
-        # Must be set so that any .rst files at the root of the source directory
-        # don't get wiped out
-        'destination': 'api',
-        'separate_modules': True,
-    },
+ {
+ 'path': '../../planarity/',
+ # Must be set so that any .rst files at the root of the source directory
+ # don't get wiped out
+ 'destination': 'api',
+ 'separate_modules': True,
+ },
 ]
 
-autoclass_content = "both"  # Add __init__ doc (ie. params) to class summaries
-html_show_sourcelink = False  # Remove 'view source code' from top of page (for html, not python)
-set_type_checking_flag = True  # Enable 'expensive' imports for sphinx_autodoc_typehints
-nbsphinx_allow_errors = True  # Continue through Jupyter errors
+autoclass_content = "both" # Add __init__ doc (ie. params) to class summaries
+html_show_sourcelink = False # Remove 'view source code' from top of page (for html, not python)
+set_type_checking_flag = True # Enable 'expensive' imports for sphinx_autodoc_typehints
+nbsphinx_allow_errors = True # Continue through Jupyter errors
 add_module_names = False # Remove namespaces from class/method signatures
 
 # Links to external official documentation; always verify objects.inv is
 # available with the chosen stem.
 intersphinx_mapping = {
-    'python': ('https://docs.python.org/3', None),
-    'networkx': ('https://networkx.org/documentation/stable/', None),
-    'matplotlib': ('https://matplotlib.org/', None),
+ 'python': ('https://docs.python.org/3', None),
+ 'networkx': ('https://networkx.org/documentation/stable/', None),
+ 'matplotlib': ('https://matplotlib.org/', None),
 }
 
 # Napoleon settings
@@ -73,7 +73,7 @@ napoleon_use_param = True
 napoleon_use_rtype = True
 napoleon_preprocess_types = False
 napoleon_type_aliases = {
-    "PGraph": ":py:class:`~planarity.classic.planarity.PGraph`",
+ "PGraph": ":py:class:`~planarity.classic.planarity.PGraph`",
 }
 napoleon_attr_annotations = True
 
@@ -89,8 +89,8 @@ pygments_style = 'sphinx'
 html_theme = 'alabaster'
 html_static_path = ['_static']
 
-# Resolves error "! LaTeX Error: Too deeply nested." pertaining to unorderd
+# Resolves error "! LaTeX Error: Too deeply nested." pertaining to unordered
 # lists
 latex_elements = {
-    "maxlistdepth": "7",
+ "maxlistdepth": "7",
 }
