@@ -228,7 +228,8 @@ cdef class Graph:
             raise RuntimeError("gp_CopyGraph() failed.")
 
     def gp_DupGraph(self) -> Graph:
-        """Creates a new :py:class:`~planarity.full.graph.Graph` instance that is a copy of the current :py:class:`~planarity.full.graph.Graph` instance.
+        """Creates a new :py:class:`~planarity.full.graph.Graph` instance that is a copy
+        of the current :py:class:`~planarity.full.graph.Graph` instance.
 
         Returns:
             A new :py:class:`~planarity.full.graph.Graph` containing a duplicate
@@ -525,7 +526,8 @@ cdef class Graph:
     def gp_DynamicInsertEdge(
         self, int u, int e_u, int e_ulink, int v, int e_v, int e_vlink
     ) -> None:
-        """Inserts edge (``u``, ``v``) in specific adjacency lists positions, increasing edge capacity if needed.
+        """Inserts edge (``u``, ``v``) in specific adjacency lists positions, increasing
+        edge capacity if needed.
 
         Args:
             u: index of a vertex in the graph.
@@ -609,7 +611,8 @@ cdef class Graph:
         graphLib.gp_HideEdge(self._theGraph, e)
 
     def gp_RestoreEdge(self, int e) -> None:
-        """Restore edge ``e`` to the adjacency lists from which it was previously hidden.
+        """Restore edge ``e`` to the adjacency lists from which it was previously
+        hidden.
 
         Args:
             e: index of the edge in the graph to restore.
@@ -655,7 +658,8 @@ cdef class Graph:
             )
 
     def gp_ContractEdge(self, int e) -> None:
-        """Contracts edge ``e`` :math:`= (u, v)` by hiding ``e`` and identifying ``v`` with ``u``.
+        """Contracts edge ``e`` :math:`= (u, v)` by hiding ``e`` and identifying ``v``
+        with ``u``.
 
         Args:
             e: index of the edge in the graph to contract.
@@ -671,7 +675,8 @@ cdef class Graph:
             )
 
     def gp_IdentifyVertices(self, int u, int v, int eBefore) -> None:
-        """Identifies vertex ``v`` with ``u`` (transfers adjacencies from ``v`` to ``u``).
+        """Identifies vertex ``v`` with ``u`` (transfers adjacencies from ``v`` to
+        ``u``).
 
         Args:
             u: index of the vertex in the graph to which ``v`` will be identified.
@@ -2647,7 +2652,8 @@ cdef class Graph:
         return graphLib.gp_GetEmbedFlags(self._theGraph)
 
     def gp_GetObstructionMinorType(self) -> int:
-        """Gets the obstruction type if :py:meth:`~planarity.full.graph.Graph.gp_Embed` result is ``NONEMBEDDABLE``.
+        """Gets the obstruction type if :py:meth:`~planarity.full.graph.Graph.gp_Embed`
+        result is ``NONEMBEDDABLE``.
 
         Returns:
             If the graph has been found to be nonembeddable, use bitwise-and
