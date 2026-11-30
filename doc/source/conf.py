@@ -73,7 +73,7 @@ napoleon_use_param = True
 napoleon_use_rtype = True
 napoleon_preprocess_types = False
 napoleon_type_aliases = {
-    "PGraph": ":py:class:`~planarity.classic.planarity.PGraph`",
+    "PGraph": ":py:class:`~planarity.express.planarity.PGraph`",
 }
 napoleon_attr_annotations = True
 
@@ -89,7 +89,7 @@ pygments_style = 'sphinx'
 html_theme = 'alabaster'
 html_static_path = ['_static']
 
-# Resolves error "! LaTeX Error: Too deeply nested." pertaining to unorderd
+# Resolves error "! LaTeX Error: Too deeply nested." pertaining to unordered
 # lists
 latex_elements = {
     "maxlistdepth": "7",
