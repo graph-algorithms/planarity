@@ -30,7 +30,7 @@ _If applicable, upload a logfile of your terminal output to help explain your pr
 
 ## Environment
  - OS: [e.g. Debian Linux Trixie 13.4]
- - Python Version [e.g. 3.14.3]
+ - Python Version [e.g. 3.15.2]
  - Installation mechanism:
     - [ ] PyPI via `pip`
     - [ ] Built from Source
