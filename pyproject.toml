@@ -28,7 +28,7 @@ maintainers = [
 
 description = "Python Wrapper for the Edge Addition Planarity Suite and Graph Library"
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 keywords = [
     "Graph Theory",
     "Mathematics",
