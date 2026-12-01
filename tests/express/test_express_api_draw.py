@@ -1,4 +1,6 @@
 """Exercise color controls on real artists and rendered PNGs."""
+import sys
+
 import pytest
 
 
@@ -236,6 +238,10 @@ class TestPlanarityExpressDraw:
                 # pixels at the default dpi).
                 assert abs(run - expected) <= 2, (side, run, expected)
 
+    @pytest.mark.skipif(
+        sys.version_info < (3, 11),
+        reason='pad_inches rendering differs on Python < 3.11 (EOL)',
+    )
     def test_draw_pad_inches_controls_output_padding(self, draw, tmp_path):
         for pad_inches in (0.0, 0.1, 0.5):
             self._assert_pad_inches(draw, tmp_path, pad_inches)
