@@ -71,11 +71,22 @@ cdef class G6ReadIterator:
             inputString: the string to use as the input source.
 
         Raises:
+            ValueError: if ``inputString`` cannot be encoded as ``UTF-8`` bytes.
             RuntimeError: if the C-layer ``graphLib`` version of this function
                 fails.
         """
-        cdef bytes encoded = inputString.encode('utf-8')
-        cdef const char *encodedInputString = encoded
+        cdef bytes inputStringBytes
+        cdef const char *encodedInputString
+
+        try:
+            inputStringBytes = inputString.encode('utf-8')
+        except UnicodeEncodeError as input_encode_error:
+            raise ValueError(
+                "g6_InitReaderWithString() failed due to error encountered "
+                "while encoding graph input string."
+            ) from input_encode_error
+
+        encodedInputString = inputStringBytes
 
         result = graphLib.g6_InitReaderWithString(
             self._g6ReadIterator, encodedInputString
@@ -97,8 +108,7 @@ cdef class G6ReadIterator:
 
         Raises:
             ValueError: if ``infileName`` contains a null byte.
-            ValueError: if ``infileName`` cannot be encoded as ``UTF-8``
-                bytes.
+            ValueError: if ``infileName`` cannot be encoded as ``UTF-8`` bytes.
             RuntimeError: if the C-layer ``graphLib`` version of this function
                 fails.
         """
@@ -285,8 +295,7 @@ cdef class G6WriteIterator:
 
         Raises:
             ValueError: if ``outfileName`` contains a null byte.
-            ValueError: if ``outfileName`` cannot be encoded as ``UTF-8``
-                bytes.
+            ValueError: if ``outfileName`` cannot be encoded as ``UTF-8`` bytes.
             RuntimeError: if the C-layer ``graphLib`` version of this function
                 fails.
         """

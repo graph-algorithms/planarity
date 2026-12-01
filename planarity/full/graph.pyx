@@ -1899,14 +1899,6 @@ cdef class Graph:
 
         return TRUE
 
-        # if not self.gp_IsEdge(e):
-        #     return TRUE;
-        #
-        # if graphLib.gp_EdgeNotInUse(self._theGraph, e):
-        #     return TRUE
-        #
-        # return FALSE
-
     def gp_LowerBoundEdgeStorage(self) -> int:
         """Gets the lower bound index for edge storage.
 
@@ -1972,12 +1964,22 @@ cdef class Graph:
             inputStr: a string containing the graph to read.
 
         Raises:
+            ValueError: if ``inputStr`` cannot be encoded as ``UTF-8`` bytes.
             RuntimeError: if the C-layer ``graphLib`` version of this function
                 fails.
         """
-        cdef bytes encoded = inputStr.encode('utf-8')
-        cdef const char *encodedInputString = encoded
+        cdef bytes encoded
+        cdef const char *encodedInputString
 
+        try:
+            encoded = inputStr.encode('utf-8')
+        except UnicodeEncodeError as input_encode_error:
+            raise ValueError(
+                "gp_ReadFromString() failed due to error encountered while "
+                "encoding graph input string."
+            ) from input_encode_error
+
+        encodedInputString = encoded
         if graphLib.gp_ReadFromString(self._theGraph, encodedInputString) != OK:
             raise RuntimeError(
                 "gp_ReadFromString() failed: unable to read from input string."
@@ -2740,8 +2742,7 @@ cdef class Graph:
 
         Raises:
             ValueError: if ``theFileName`` contains a null byte.
-            ValueError: if ``theFileName`` cannot be encoded as ``UTF-8``
-                bytes.
+            ValueError: if ``theFileName`` cannot be encoded as ``UTF-8`` bytes.
             RuntimeError: if the C-layer ``graphLib`` version of this function
                 fails.
         """

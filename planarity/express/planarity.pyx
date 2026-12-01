@@ -693,6 +693,8 @@ cdef class PGraph:
             ValueError: if ``output_type`` is neither ``'image/png'`` nor
                 ``'text/plain'``.
             ValueError: if the ``outfileName`` filename contains a null byte.
+            ValueError: if the ``outfileName`` cannot be encoded as ``UTF-8``
+                bytes.
             ValueError: if ``label_type`` is not one of ``'default'``,
                 ``'label'``, or ``'index'``.
             ValueError: if text output is requested without index labels
@@ -792,6 +794,7 @@ cdef class PGraph:
                 ) from path_encode_error
 
             encodedOutputFileName = bpath
+
             status = cplanarity.gp_DrawPlanar_RenderToFile(
                 self.theGraph, encodedOutputFileName
             )
@@ -1132,6 +1135,7 @@ cdef class PGraph:
             ) from path_encode_error
 
         encodedOutputFileName = bpath
+
         status = cplanarity.gp_Write(
             self.theGraph, encodedOutputFileName, writeMode
         )
