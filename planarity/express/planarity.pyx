@@ -10,7 +10,8 @@ import warnings
 from planarity.express cimport cplanarity
 
 cdef class PGraph:
-    """Wraps a C-layer graph data structure instance and retains node label data from the caller.
+    """Wraps a C-layer graph data structure instance and retains node label data from
+    the caller.
 
     .. Note::
         This Cython class is marked as ``final``, and therefore cannot be
@@ -50,14 +51,19 @@ cdef class PGraph:
                 "planarity: Failed to allocate C-layer graph datastructure."
             )
 
-    def __init__(self, graph=None):
-        """Initialize :py:class:`~planarity.express.planarity.PGraph` from an input graph.
+    def __init__(self, graph: (
+                                None
+                                | networkx.Graph
+                                | dict[typing.Any, collections.abc.Iterable[typing.Any]]
+                                | list[list[typing.Any] | tuple[typing.Any, typing.Any]]
+                            ) = None):
+        """Initialize :py:class:`~planarity.express.planarity.PGraph` from an input
+        graph.
 
         Args:
-            graph (None | networkx.Graph | dict[typing.Any, collections.abc.Iterable[typing.Any]] | list[list[typing.Any] | tuple[typing.Any, typing.Any]]):
-                Input graph to use to populate the C-layer graph data structure
-                instance. If ``None`` supplied, the C-layer graph datastructure
-                allocated by ``__cinit__()``, as well as the
+            graph: Input graph to use to populate the C-layer graph data
+                structure instance. If ``None`` supplied, the C-layer graph
+                datastructure allocated by ``__cinit__()``, as well as the
                 :py:attr:`~planarity.express.planarity.PGraph.nodemap` and
                 :py:attr:`~planarity.express.planarity.PGraph.reverse_nodemap`,
                 must be populated by a call to
@@ -195,7 +201,6 @@ cdef class PGraph:
 
         return True
 
-
     def embed_planar(self) -> None:
         """Performs the ``PLANAR`` embed operation, if not yet performed.
 
@@ -208,8 +213,8 @@ cdef class PGraph:
             :py:func:`~planarity.express.planarity_functions.convert_from_pgraph`.
 
             If the graph is not planar, then the converted graph would contain
-            only a minimal non-planar subgraph. If the graph is planar, and the 
-            user's desired conversion format supports the preservation of 
+            only a minimal non-planar subgraph. If the graph is planar, and the
+            user's desired conversion format supports the preservation of
             adjacency list order, then the converted graph would include the
             rotation scheme that expresses the combinatorial planar embedding.
 
@@ -285,12 +290,12 @@ cdef class PGraph:
 
             Given a planar graph, a user can first call
             :py:func:`~planarity.express.planarity_functions.convert_to_pgraph`,
-            and then invoke this method to produce the planar embedding and 
+            and then invoke this method to produce the planar embedding and
             planar drawing, i.e., the vertex and edge positions and ranges
             of a visibility representation. The user may then get these results
-            by calling 
+            by calling
             :py:func:`~planarity.express.planarity_functions.convert_from_pgraph`
-            to convert to a format that supports storing the planar embedding 
+            to convert to a format that supports storing the planar embedding
             and planar drawing information.
 
         Raises:
@@ -383,7 +388,11 @@ cdef class PGraph:
         if  self._embedding_workflow_status == cplanarity.NONEMBEDDABLE:
             return False
 
-    def kuratowski_edges(self) -> list[tuple[typing.Any, typing.Any]] | list[tuple[typing.Any, typing.Any,  dict[str, int]]]:
+    def kuratowski_edges(
+        self,
+    ) -> list[
+        tuple[typing.Any, typing.Any]
+    ] | list[tuple[typing.Any, typing.Any, dict[str, int]]]:
         """Returns a list of the edges in a minimal non-planar subgraph of the graph.
 
         Returns:
@@ -406,7 +415,8 @@ cdef class PGraph:
     def nodes(
         self, include_drawplanar_vertex_info=False
     ) -> list[typing.Any] | list[tuple[typing.Any, dict[str, int]]]:
-        """Returns the graph's nodes (with original labels) and optional ``DrawPlanar`` positional data.
+        """Returns the graph's nodes (with original labels) and optional ``DrawPlanar``
+        positional data.
 
         Args:
             include_drawplanar_vertex_info (bool): indicates whether or not to
@@ -477,8 +487,11 @@ cdef class PGraph:
 
     def edges(
         self, include_drawplanar_edge_info=False
-    ) -> list[tuple[typing.Any, typing.Any]] | list[tuple[typing.Any, typing.Any,  dict[str, int]]]:
-        """Returns the graph's edges (with original node labels) and optional ``DrawPlanar`` positional data.
+    ) -> list[
+        tuple[typing.Any, typing.Any]
+    ] | list[tuple[typing.Any, typing.Any, dict[str, int]]]:
+        """Returns the graph's edges (with original node labels) and optional
+        ``DrawPlanar`` positional data.
 
         Args:
             include_drawplanar_edge_info (bool): indicates whether or not to
@@ -789,7 +802,9 @@ cdef class PGraph:
                 )
             return None
 
-        status = cplanarity.gp_DrawPlanar_RenderToString(self.theGraph, &renditionString)
+        status = cplanarity.gp_DrawPlanar_RenderToString(
+            self.theGraph, &renditionString
+        )
         if status != cplanarity.OK:
             self._embedding_workflow_status = cplanarity.NOTOK
             raise RuntimeError(
@@ -868,7 +883,9 @@ cdef class PGraph:
         plt.clf()
 
         fig = plt.figure(figsize=figsize, dpi=dpi, layout='constrained')
-        fig.get_layout_engine().set(w_pad=pad_inches, h_pad=pad_inches, hspace=0, wspace=0)
+        fig.get_layout_engine().set(
+            w_pad=pad_inches, h_pad=pad_inches, hspace=0, wspace=0
+        )
         fig.set_facecolor(kwargs.get('facecolor', '#ffffff'))
 
         ##################################

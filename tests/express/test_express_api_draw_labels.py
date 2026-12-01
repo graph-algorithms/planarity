@@ -6,7 +6,7 @@ try:
     matplotlib.use('Agg')
     import matplotlib.pyplot as plt
     TEST_ENV_HAS_MATPLOTLIB = True
-except ImportError as matplotlib_import_error:
+except ImportError:
     TEST_ENV_HAS_MATPLOTLIB = False
 
 import planarity

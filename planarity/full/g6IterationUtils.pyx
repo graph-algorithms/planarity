@@ -62,7 +62,8 @@ cdef class G6ReadIterator:
             graphLib.g6_FreeReader(&self._g6ReadIterator)
 
     def g6_InitReaderWithString(self, str inputString) -> None:
-        """Initializes the :py:class:`~planarity.full.g6IterationUtils.G6ReadIterator` with a string.
+        """Initializes the :py:class:`~planarity.full.g6IterationUtils.G6ReadIterator`
+        with a string.
 
         The string is used as the input source of ``G6``-encoded graphs.
 
@@ -86,7 +87,8 @@ cdef class G6ReadIterator:
             )
 
     def g6_InitReaderWithFileName(self, str infileName) -> None:
-        """Initializes the :py:class:`~planarity.full.g6IterationUtils.G6ReadIterator` with an input file name.
+        """Initializes the :py:class:`~planarity.full.g6IterationUtils.G6ReadIterator`
+        with an input file name.
 
         The file is used as the input source of ``G6``-encoded graphs.
 
@@ -237,9 +239,12 @@ cdef class G6WriteIterator:
             )
 
     def g6_InitWriterWithString(self) -> None:
-        """Initializes the :py:class:`~planarity.full.g6IterationUtils.G6WriteIterator` with an output string.
+        """Initializes the :py:class:`~planarity.full.g6IterationUtils.G6WriteIterator`
+        with an output string.
 
-        The string is a member of the :py:class:`~planarity.full.g6IterationUtils.G6WriteIterator` Cython wrapper class,
+        The string is a member of the
+        :py:class:`~planarity.full.g6IterationUtils.G6WriteIterator` Cython wrapper
+        class,
         and is used as the output source that receives ``G6``-encoded graphs. In
         order to retrieve this output string after writing has concluded, one
         must call
@@ -260,7 +265,8 @@ cdef class G6WriteIterator:
             )
 
     def g6_InitWriterWithFileName(self, str outfileName) -> None:
-        """Initializes the :py:class:`~planarity.full.g6IterationUtils.G6WriteIterator` with an output file name.
+        """Initializes the :py:class:`~planarity.full.g6IterationUtils.G6WriteIterator`
+        with an output file name.
 
         The file is used as the output source that receives ``G6``-encoded
         graphs.
