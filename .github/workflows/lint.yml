@@ -12,14 +12,13 @@ jobs:
     runs-on: ["ubuntu-latest"]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Set up Python
-        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v.7.1.0
-        with:
-          python-version: "3.13"
-      - name: Install ruff
-        run: pip install ruff==0.17.6
       - name: Run ruff
-        run: ruff check .
+        uses: astral-sh/ruff-action@278981a28ce3188b1e39527901f38254bf3aac89 # v4.1.0
+        with:
+          version: "0.17.6"
+          src: |
+            ./examples/**/*.py
+            ./tests/**/*.py
 
   cython-lint:
     runs-on: ["ubuntu-latest"]
@@ -28,7 +27,7 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v.7.1.0
         with:
-          python-version: "3.13"
+          python-version: "3.15"
       - name: Install cython-lint
         run: pip install cython-lint==0.16.0
       - name: Run cython-lint
