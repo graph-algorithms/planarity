@@ -56,12 +56,13 @@ cdef class PGraph:
         graph.
 
         Args:
-            graph (None | networkx.Graph | dict[typing.Any,
-            collections.abc.Iterable[typing.Any]] | list[list[typing.Any] |
-            tuple[typing.Any, typing.Any]]):
-                Input graph to use to populate the C-layer graph data structure
-                instance. If ``None`` supplied, the C-layer graph datastructure
-                allocated by ``__cinit__()``, as well as the
+            graph: Input graph to use to populate the C-layer graph data
+                structure instance. Must be ``None``, a ``networkx.Graph``,
+                a ``dict[typing.Any, collections.abc.Iterable[typing.Any]]``,
+                a ``list[list[typing.Any]]``, or a
+                ``list[tuple[typing.Any, typing.Any]]``. If ``None``
+                supplied, the C-layer graph datastructure allocated by
+                ``__cinit__()``, as well as the
                 :py:attr:`~planarity.express.planarity.PGraph.nodemap` and
                 :py:attr:`~planarity.express.planarity.PGraph.reverse_nodemap`,
                 must be populated by a call to
