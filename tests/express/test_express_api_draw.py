@@ -9,13 +9,13 @@ try:
     from matplotlib.collections import LineCollection, PatchCollection
     from matplotlib.colors import to_rgba
     TEST_ENV_HAS_MATPLOTLIB = True
-except ImportError as matplotlib_import_error:
+except ImportError:
     TEST_ENV_HAS_MATPLOTLIB = False
 
 try:
     from PIL import Image
     TEST_ENV_HAS_PILLOW = True
-except ImportError as pillow_import_error:
+except ImportError:
     TEST_ENV_HAS_PILLOW = False
 
 import planarity

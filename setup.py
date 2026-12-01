@@ -32,12 +32,12 @@ extensions = [
     Extension(
         name="planarity.full.g6IterationUtils",
         # sources=[f"planarity/full/g6IterationUtils{ext}"],
-        sources=[f"planarity/full/g6IterationUtils.pyx"],
+        sources=["planarity/full/g6IterationUtils.pyx"],
     ),
     Extension(
         name="planarity.full.graph",
         # sources=[f"planarity/full/graph{ext}"],
-        sources=[f"planarity/full/graph.pyx"],
+        sources=["planarity/full/graph.pyx"],
     ),
 ]
 

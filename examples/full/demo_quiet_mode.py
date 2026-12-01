@@ -10,7 +10,8 @@ output to stderr.
 
 #!/usr/bin/env python
 
-import sys, traceback
+import sys
+import traceback
 
 from planarity import (
     QUIETMODE_NONE,
