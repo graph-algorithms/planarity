@@ -51,18 +51,19 @@ cdef class PGraph:
                 "planarity: Failed to allocate C-layer graph datastructure."
             )
 
-    def __init__(self, graph=None):
+    def __init__(self, graph: (
+                                None
+                                | networkx.Graph
+                                | dict[typing.Any, collections.abc.Iterable[typing.Any]]
+                                | list[list[typing.Any] | tuple[typing.Any, typing.Any]]
+                            ) = None):
         """Initialize :py:class:`~planarity.express.planarity.PGraph` from an input
         graph.
 
         Args:
             graph: Input graph to use to populate the C-layer graph data
-                structure instance. Must be ``None``, a ``networkx.Graph``,
-                a ``dict[typing.Any, collections.abc.Iterable[typing.Any]]``,
-                a ``list[list[typing.Any]]``, or a
-                ``list[tuple[typing.Any, typing.Any]]``. If ``None``
-                supplied, the C-layer graph datastructure allocated by
-                ``__cinit__()``, as well as the
+                structure instance. If ``None`` supplied, the C-layer graph
+                datastructure allocated by ``__cinit__()``, as well as the
                 :py:attr:`~planarity.express.planarity.PGraph.nodemap` and
                 :py:attr:`~planarity.express.planarity.PGraph.reverse_nodemap`,
                 must be populated by a call to
