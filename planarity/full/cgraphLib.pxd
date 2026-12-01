@@ -59,8 +59,10 @@ cdef extern from "../c/graphLib/graph.h":
 
     int gp_AddEdge(graphP theGraph, int u, int ulink, int v, int vlink)
     int gp_DynamicAddEdge(graphP theGraph, int u, int ulink, int v, int vlink)
-    int gp_InsertEdge(graphP theGraph, int u, int e_u, int e_ulink, int v, int e_v, int e_vlink)
-    int gp_DynamicInsertEdge(graphP theGraph, int u, int e_u, int e_ulink, int v, int e_v, int e_vlink)
+    int gp_InsertEdge(graphP theGraph, int u, int e_u, int e_ulink, int v,
+                      int e_v, int e_vlink)
+    int gp_DynamicInsertEdge(graphP theGraph, int u, int e_u, int e_ulink, int v,
+                             int e_v, int e_vlink)
     int gp_DeleteEdge(graphP theGraph, int e)
     int gp_ClearEdgeDirectionFlags(graphP theGraph)
     int gp_TransposeDirectedGraph(graphP theGraph)
@@ -215,8 +217,10 @@ cdef extern from "../c/graphLib/io/g6-write-iterator.h":
 
     int g6_NewWriter(G6WriteIteratorP *pG6WriteIterator, graphP theGraph)
 
-    int g6_InitWriterWithString(G6WriteIteratorP theG6WriteIterator, char **pOutputString)
-    int g6_InitWriterWithFileName(G6WriteIteratorP theG6WriteIterator, char *outputFileName)
+    int g6_InitWriterWithString(G6WriteIteratorP theG6WriteIterator,
+                                char **pOutputString)
+    int g6_InitWriterWithFileName(G6WriteIteratorP theG6WriteIterator,
+                                  char *outputFileName)
 
     void g6_SetOutputErrorFlag(G6WriteIteratorP theG6WriteIterator)
 

@@ -807,7 +807,8 @@ cdef int gp_GetObstructionMinorType(graphP theGraph):
     return cgraphLib.gp_GetObstructionMinorType(theGraph)
 
 
-# Wraps functions declared in "planarity/c/graphLib/planarityRelated/graphOuterplanarity.h":
+# Wraps functions declared in
+# "planarity/c/graphLib/planarityRelated/graphOuterplanarity.h":
 cdef int gp_ExtendWith_Outerplanarity(graphP theGraph):
     return cgraphLib.gp_ExtendWith_Outerplanarity(theGraph)
 
