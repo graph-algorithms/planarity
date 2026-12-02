@@ -17,7 +17,6 @@ Functions:
 # STANDARD LIBRARY IMPORTS
 import argparse
 from pathlib import Path
-from typing import Optional
 
 # THIRD PARTY IMPORTS
 from planarity import (
@@ -40,9 +39,9 @@ from planarity_app_utils import (
 
 
 def write_embedding_facelist(
-        infile: Path,
-        outdir: Optional[Path],
-        graph_output_mode: str,
+    infile: Path,
+    outdir: Path | None,
+    graph_output_mode: str,
 ) -> int:
     """Perform embedding operation and output face list for planar embedding.
 
@@ -80,21 +79,18 @@ def write_embedding_facelist(
     """
     gp_SetQuietMode(QUIETMODE_NONE)
 
-    if (
-            graph_output_mode not in (
-                    WRITE_ADJLIST, WRITE_ADJMATRIX, WRITE_G6, WRITE_GRAPHML
-                )
+    if graph_output_mode not in (
+        WRITE_ADJLIST,
+        WRITE_ADJMATRIX,
+        WRITE_G6,
+        WRITE_GRAPHML,
     ):
-        raise ValueError(
-            f"Invalid output_mode = {graph_output_mode}"
-        )
+        raise ValueError(f"Invalid output_mode = {graph_output_mode}")
 
     if outdir is None:
         outdir = infile.parent
     if outdir.is_file():
-        raise ValueError(
-            f"Output directory '{outdir}' corresponds to a file."
-        )
+        raise ValueError(f"Output directory '{outdir}' corresponds to a file.")
 
     graph_for_embedding_check = Graph()
     graph_for_embedding = Graph()
@@ -114,9 +110,7 @@ def write_embedding_facelist(
         )
         != embed_result
     ):
-        raise RuntimeError(
-            f"Failed embed integrity check on graph in '{infile}'."
-        )
+        raise RuntimeError(f"Failed embed integrity check on graph in '{infile}'.")
 
     outdir = Path.joinpath(outdir, f"{infile.stem}")
     Path.mkdir(outdir, parents=True, exist_ok=True)
@@ -127,7 +121,7 @@ def write_embedding_facelist(
     if embed_result == NONEMBEDDABLE:
         print(
             f"Unable to produce embedding face list, as input graph '{infile}' "
-             "is nonplanar."
+            "is nonplanar."
         )
         return -1
 
@@ -137,12 +131,8 @@ def write_embedding_facelist(
             "Received empty string when trying to create embedding face list."
         )
 
-    face_list_outfile_path = Path.joinpath(
-        outdir, f"{infile.stem}.face-list.yaml"
-    )
-    with open(
-            face_list_outfile_path, mode="w", encoding="utf8"
-        ) as face_list_outfile:
+    face_list_outfile_path = Path.joinpath(outdir, f"{infile.stem}.face-list.yaml")
+    with open(face_list_outfile_path, mode="w", encoding="utf8") as face_list_outfile:
         face_list_outfile.write(face_list)
 
     return graph_for_embedding.gp_CountEmbeddingFaces()
@@ -153,7 +143,7 @@ if __name__ == "__main__":
         formatter_class=argparse.RawTextHelpFormatter,
         usage="python %(prog)s [options]",
         description="Produces embedding face list for planar graph and counts "
-            "number of faces.\n",
+        "number of faces.\n",
     )
 
     parser.add_argument(
@@ -191,18 +181,22 @@ if __name__ == "__main__":
         required=False,
         default="a",
         help="Desired graph output format: .g6 (g), .graphml (x), "
-            "Adjacency List (a), or Adjacency Matrix (m). Defaults to 'a'\n",
+        "Adjacency List (a), or Adjacency Matrix (m). Defaults to 'a'\n",
     )
 
     args = parser.parse_args()
 
     print(PLANARITY_PACKAGE_INFO())
     mode = args.graphoutputmode
-    mode = (WRITE_ADJLIST if mode == "a"
-                         else (WRITE_ADJMATRIX if mode == "m"
-                               else (WRITE_G6 if mode == "g"
-                                     else (WRITE_GRAPHML if mode == "x"
-                                        else None))))
+    mode = (
+        WRITE_ADJLIST
+        if mode == "a"
+        else (
+            WRITE_ADJMATRIX
+            if mode == "m"
+            else (WRITE_G6 if mode == "g" else (WRITE_GRAPHML if mode == "x" else None))
+        )
+    )
 
     if not mode:
         raise ValueError(
@@ -211,12 +205,9 @@ if __name__ == "__main__":
         )
 
     num_faces = write_embedding_facelist(
-                                            infile=args.infile,
-                                            outdir=args.outdir,
-                                            graph_output_mode=mode,
-                                    )
+        infile=args.infile,
+        outdir=args.outdir,
+        graph_output_mode=mode,
+    )
     if num_faces > 0:
-        print(
-            f"Planar embedding has {num_faces} "
-            f"face{'s' if num_faces > 1 else ''}."
-        )
+        print(f"Planar embedding has {num_faces} face{'s' if num_faces > 1 else ''}.")
