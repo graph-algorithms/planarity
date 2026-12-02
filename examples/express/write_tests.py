@@ -5,12 +5,20 @@ import planarity
 # K5 is not planar
 
 # use text strings as labels
-edgelist = [('a', 'b'), ('a', 'c'), ('a', 'd'), ('a', 'e'),
-            ('b', 'c'),('b', 'd'),('b', 'e'),
-            ('c', 'd'), ('c', 'e'),
-            ('d', 'e')]
+edgelist = [
+    ("a", "b"),
+    ("a", "c"),
+    ("a", "d"),
+    ("a", "e"),
+    ("b", "c"),
+    ("b", "d"),
+    ("b", "e"),
+    ("c", "d"),
+    ("c", "e"),
+    ("d", "e"),
+]
 print("\n")
-print("Default: ")  
+print("Default: ")
 planarity.write(edgelist)
 print("-------------------------------------------")
 
