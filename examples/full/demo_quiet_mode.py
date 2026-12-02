@@ -48,7 +48,7 @@ if __name__ == "__main__":
     try:
         print(
             f"Trying to init reader with nonexistent file '{filename}'.\n"
-            "\tgp_ErroMessage() MUST NOT appear before stacktrace, as "
+            "\tgp_ErrorMessage() MUST NOT appear before stacktrace, as "
             f"quietMode is {get_quiet_mode_str(quiet_mode_val)}:"
         )
         print('-'*25)
@@ -65,8 +65,8 @@ if __name__ == "__main__":
     try:
         print(
             f"Trying to init reader with nonexistent file '{filename}'.\n"
-            "\tgp_ErroMessage() MUST appear before stacktrace, as quietModeFlag "
-            f"is {get_quiet_mode_str(quiet_mode_val)}:"
+            "\tgp_ErrorMessage() MUST appear before stacktrace, as "
+            f"quietModeFlag is {get_quiet_mode_str(quiet_mode_val)}:"
         )
         print('-'*25)
         reader.g6_InitReaderWithFileName(filename)

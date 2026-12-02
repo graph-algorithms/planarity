@@ -71,11 +71,29 @@ cdef class G6ReadIterator:
             inputString: the string to use as the input source.
 
         Raises:
+            ValueError: if ``inputString`` contains a null byte.
+            ValueError: if ``inputString`` cannot be encoded as ``UTF-8`` bytes.
             RuntimeError: if the C-layer ``graphLib`` version of this function
                 fails.
         """
-        cdef bytes encoded = inputString.encode('utf-8')
-        cdef const char *encodedInputString = encoded
+        cdef bytes inputStringBytes
+        cdef const char *encodedInputString
+
+        if '\0' in inputString:
+            raise ValueError(
+                "g6_InitReaderWithString() inputString must not contain a null "
+                "byte."
+            )
+
+        try:
+            inputStringBytes = inputString.encode('utf-8')
+        except UnicodeEncodeError as input_encode_error:
+            raise ValueError(
+                "g6_InitReaderWithString() failed due to error encountered "
+                "while encoding graph input string."
+            ) from input_encode_error
+
+        encodedInputString = inputStringBytes
 
         result = graphLib.g6_InitReaderWithString(
             self._g6ReadIterator, encodedInputString
@@ -97,6 +115,7 @@ cdef class G6ReadIterator:
 
         Raises:
             ValueError: if ``infileName`` contains a null byte.
+            ValueError: if ``infileName`` cannot be encoded as ``UTF-8`` bytes.
             RuntimeError: if the C-layer ``graphLib`` version of this function
                 fails.
         """
@@ -109,7 +128,14 @@ cdef class G6ReadIterator:
                 "null byte."
             )
 
-        encoded = infileName.encode('utf-8')
+        try:
+            encoded = infileName.encode('utf-8')
+        except UnicodeEncodeError as path_encode_error:
+            raise ValueError(
+                "g6_InitReaderWithFileName() failed due to error encountered "
+                f"while encoding infileName: '{infileName}'"
+            ) from path_encode_error
+
         encodedInfileName = encoded
 
         result = graphLib.g6_InitReaderWithFileName(
@@ -276,6 +302,7 @@ cdef class G6WriteIterator:
 
         Raises:
             ValueError: if ``outfileName`` contains a null byte.
+            ValueError: if ``outfileName`` cannot be encoded as ``UTF-8`` bytes.
             RuntimeError: if the C-layer ``graphLib`` version of this function
                 fails.
         """
@@ -288,7 +315,14 @@ cdef class G6WriteIterator:
                 "null byte."
             )
 
-        encoded = outfileName.encode('utf-8')
+        try:
+            encoded = outfileName.encode('utf-8')
+        except UnicodeEncodeError as path_encode_error:
+            raise ValueError(
+                "g6_InitWriterWithFileName() failed due to error encountered "
+                f"while encoding outfileName: '{outfileName}'"
+            ) from path_encode_error
+
         encodedOutputFileName = encoded
 
         result = graphLib.g6_InitWriterWithFileName(
