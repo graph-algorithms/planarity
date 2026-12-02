@@ -85,11 +85,13 @@ packages = [
 [tool.setuptools.dynamic]
 version = {attr = "planarity.__version__"}
 
-# Start ruff with a conservative core rule set (pycodestyle errors + Pyflakes);
-# the full default rule set surfaces additional, mostly auto-fixable findings
-# that can be enabled in a follow-up.
+# Broad rule set per issue #141: the full pycodestyle error and warning sets
+# (E, W), Pyflakes (F), flake8-bugbear (B), pyupgrade (UP), and Ruff-specific
+# rules (RUF). The stylistic pycodestyle rules that overlap with the formatter
+# (e.g. E201) are intentionally kept enabled so that `ruff check` alone flags
+# what previously only `ruff format --check` caught.
 [tool.ruff.lint]
-select = ["E4", "E7", "E9", "F"]
+select = ["E", "W", "F", "B", "UP", "RUF"]
 
 # Package __init__ modules intentionally re-export the public API.
 [tool.ruff.lint.per-file-ignores]
