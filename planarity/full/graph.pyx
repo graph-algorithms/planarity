@@ -1964,12 +1964,18 @@ cdef class Graph:
             inputStr: a string containing the graph to read.
 
         Raises:
+            ValueError: if ``inputStr`` contains a null byte.
             ValueError: if ``inputStr`` cannot be encoded as ``UTF-8`` bytes.
             RuntimeError: if the C-layer ``graphLib`` version of this function
                 fails.
         """
         cdef bytes encoded
         cdef const char *encodedInputString
+
+        if '\0' in inputStr:
+            raise ValueError(
+                "gp_ReadFromString() inputStr must not contain a null byte."
+            )
 
         try:
             encoded = inputStr.encode('utf-8')

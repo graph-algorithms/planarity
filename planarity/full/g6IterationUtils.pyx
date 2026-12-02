@@ -71,12 +71,19 @@ cdef class G6ReadIterator:
             inputString: the string to use as the input source.
 
         Raises:
+            ValueError: if ``inputString`` contains a null byte.
             ValueError: if ``inputString`` cannot be encoded as ``UTF-8`` bytes.
             RuntimeError: if the C-layer ``graphLib`` version of this function
                 fails.
         """
         cdef bytes inputStringBytes
         cdef const char *encodedInputString
+
+        if '\0' in inputString:
+            raise ValueError(
+                "g6_InitReaderWithString() inputString must not contain a null "
+                "byte."
+            )
 
         try:
             inputStringBytes = inputString.encode('utf-8')
