@@ -5,18 +5,14 @@ import planarity
 # K5 is not planar
 
 # use text strings as labels
+# fmt: off
 edgelist = [
-    ("a", "b"),
-    ("a", "c"),
-    ("a", "d"),
-    ("a", "e"),
-    ("b", "c"),
-    ("b", "d"),
-    ("b", "e"),
-    ("c", "d"),
-    ("c", "e"),
-    ("d", "e"),
+    ('a', 'b'), ('a', 'c'), ('a', 'd'), ('a', 'e'),
+    ('b', 'c'), ('b', 'd'), ('b', 'e'),
+    ('c', 'd'), ('c', 'e'),
+    ('d', 'e'),
 ]
+# fmt: on
 
 print(planarity.is_planar(edgelist))  # False
 # print forbidden Kuratowski subgraph (K5)
