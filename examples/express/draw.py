@@ -4,18 +4,14 @@ import planarity
 # Example of the complete graph of 5 nodes, K5, which is not planar
 
 # Use text strings as labels
+# fmt: off
 edgelist = [
-    ("Athens", "Beijing"),
-    ("Athens", "Chicago"),
-    ("Athens", "Delhi"),
-    ("Athens", "Esmeraldas"),
-    ("Beijing", "Chicago"),
-    ("Beijing", "Delhi"),
-    ("Beijing", "Esmeraldas"),
-    ("Chicago", "Delhi"),
-    ("Chicago", "Esmeraldas"),
-    ("Delhi", "Esmeraldas"),
+    ('Athens','Beijing'), ('Athens','Chicago'), ('Athens','Delhi'), ('Athens','Esmeraldas'),  # noqa: E501
+    ('Beijing','Chicago'),('Beijing','Delhi'),('Beijing','Esmeraldas'),
+    ('Chicago','Delhi'), ('Chicago','Esmeraldas'),
+    ('Delhi','Esmeraldas'),
 ]
+# fmt: on
 
 # Once can use a try-except to handle non-planar graphs.
 P = planarity.PGraph(edgelist)
