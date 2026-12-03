@@ -85,17 +85,88 @@ packages = [
 [tool.setuptools.dynamic]
 version = {attr = "planarity.__version__"}
 
+[tool.ruff]
+# Exclude a variety of commonly ignored directories.
+exclude = [
+    ".bzr",
+    ".buildenv",
+    ".direnv",
+    ".eggs",
+    ".git",
+    ".git-rewrite",
+    ".hg",
+    ".ipynb_checkpoints",
+    ".mypy_cache",
+    ".nox",
+    ".pants.d",
+    ".pyenv",
+    ".pytest_cache",
+    ".pytype",
+    ".ruff_cache",
+    ".svn",
+    ".testenv",
+    ".tox",
+    ".venv",
+    ".vscode",
+    "__pypackages__",
+    "_build",
+    "buck-out",
+    "build",
+    "dist",
+    "node_modules",
+    "site-packages",
+    "venv",
+]
+# Markdown files carry illustrative snippets (e.g. README REPL sessions) that the
+# formatter would rewrite, so only format and lint Python sources.
+extend-exclude = ["*.md"]
+
+# Same as Black.
+line-length = 88
+indent-width = 4
+
+# Minimum supported version of Python is 3.11
+target-version = "py311"
+
 # Broad rule set per issue #141: the full pycodestyle error and warning sets
 # (E, W), Pyflakes (F), flake8-bugbear (B), pyupgrade (UP), and Ruff-specific
 # rules (RUF). The stylistic pycodestyle rules that overlap with the formatter
 # (e.g. E201) are intentionally kept enabled so that `ruff check` alone flags
 # what previously only `ruff format --check` caught.
 [tool.ruff.lint]
-select = ["E", "W", "F", "B", "UP", "RUF"]
+select = ["E", "W", "F", "B", "UP", "RUF", "C4"]
+ignore = []
+
+# Allow fix for all enabled rules (when `--fix` is provided).
+fixable = ["ALL"]
+unfixable = []
 
 # Package __init__ modules intentionally re-export the public API.
 [tool.ruff.lint.per-file-ignores]
 "__init__.py" = ["F401", "F403"]
+# Sphinx cross-reference roles in these docstrings are too long to wrap at 88
+# columns, and the deprecation warnings predate the linter; leave both as-is
+# rather than change runtime behavior in a lint-only PR.
+"planarity/express/*.py" = ["E501", "B028"]
+
+[tool.ruff.format]
+# Like Black, use double quotes for strings.
+quote-style = "double"
+
+# Like Black, indent with spaces, rather than tabs.
+indent-style = "space"
+
+# Like Black, respect magic trailing commas.
+skip-magic-trailing-comma = false
+
+# Like Black, automatically detect the appropriate line ending.
+line-ending = "auto"
+
+# Enable auto-formatting of code examples in docstrings.
+docstring-code-format = true
+
+# Set the line length limit used when formatting code snippets in docstrings.
+docstring-code-line-length = "dynamic"
 
 [tool.pytest]
 filterwarnings = [
