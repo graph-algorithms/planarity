@@ -14,18 +14,14 @@ import planarity
 
 # K5 is non-planar and dense enough that each supported adjacency format is
 # fully populated, so conversions are exercised in both directions.
+# fmt: off
 k5_edgelist = [
-    (0, 1),
-    (0, 2),
-    (0, 3),
-    (0, 4),
-    (1, 2),
-    (1, 3),
-    (1, 4),
-    (2, 3),
-    (2, 4),
+    (0, 1), (0, 2), (0, 3), (0, 4),
+    (1, 2), (1, 3), (1, 4),
+    (2, 3), (2, 4),
     (3, 4),
 ]
+# fmt: on
 
 k5_dictofdicts = {
     0: {1: {}, 2: {}, 3: {}, 4: {}},
