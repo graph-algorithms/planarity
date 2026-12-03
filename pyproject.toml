@@ -129,10 +129,11 @@ indent-width = 4
 target-version = "py311"
 
 # Broad rule set per issue #141: the full pycodestyle error and warning sets
-# (E, W), Pyflakes (F), flake8-bugbear (B), pyupgrade (UP), and Ruff-specific
-# rules (RUF). The stylistic pycodestyle rules that overlap with the formatter
-# (e.g. E201) are intentionally kept enabled so that `ruff check` alone flags
-# what previously only `ruff format --check` caught.
+# (E, W), Pyflakes (F), flake8-bugbear (B), pyupgrade (UP), Ruff-specific
+# rules (RUF), and flake8-comprehensions (C4). The stylistic pycodestyle rules
+# that overlap with the formatter (e.g. E201) are intentionally kept enabled so
+# that `ruff check` alone flags what previously only `ruff format --check`
+# caught.
 [tool.ruff.lint]
 select = ["E", "W", "F", "B", "UP", "RUF", "C4"]
 ignore = []
