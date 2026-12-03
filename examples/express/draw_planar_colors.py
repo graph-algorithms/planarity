@@ -3,17 +3,14 @@
 import planarity
 
 
+# fmt: off
 edgelist = [
-    ("a", "c"),
-    ("a", "d"),
-    ("a", "e"),
-    ("b", "c"),
-    ("b", "d"),
-    ("b", "e"),
-    ("c", "d"),
-    ("c", "e"),
-    ("d", "e"),
+    ('a', 'c'), ('a', 'd'), ('a', 'e'),
+    ('b', 'c'), ('b', 'd'), ('b', 'e'),
+    ('c', 'd'), ('c', 'e'),
+    ('d', 'e'),
 ]
+# fmt: on
 
 colors = {
     "facecolor": "lightyellow",
