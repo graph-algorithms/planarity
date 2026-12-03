@@ -8,7 +8,8 @@
 # If extensions (or modules to document with autodoc) are in another directory,
 # add these directories to sys.path here. If the directory is relative to the
 # documentation root, use os.path.abspath to make it absolute, like shown here.
-# Problems with imports? Could try `export PYTHONPATH=$PYTHONPATH:`pwd`` from root project dir...
+# Problems with imports? Could try
+# `export PYTHONPATH=$PYTHONPATH:`pwd`` from root project dir...
 
 # import os
 # import sys
@@ -16,47 +17,48 @@
 # -- Project information -----------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#project-information
 
-project = 'planarity'
-copyright = '2026, John M. Boyer, Wanda B.K. Boyer, Aric Hagberg'
-author = 'John M. Boyer, Wanda B.K. Boyer, Aric Hagberg'
-release = '1.0.0'
+project = "planarity"
+copyright = "2026, John M. Boyer, Wanda B.K. Boyer, Aric Hagberg"
+author = "John M. Boyer, Wanda B.K. Boyer, Aric Hagberg"
+release = "1.0.0"
 
 # -- General configuration ---------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#general-configuration
 
 # Add any Sphinx extension module names here, as strings
 extensions = [
-    'sphinx.ext.apidoc',
-    'sphinx.ext.autodoc',
-    'sphinx.ext.intersphinx',
-    'sphinx.ext.napoleon',
+    "sphinx.ext.apidoc",
+    "sphinx.ext.autodoc",
+    "sphinx.ext.intersphinx",
+    "sphinx.ext.napoleon",
 ]
 
-templates_path = ['_templates']
+templates_path = ["_templates"]
 exclude_patterns = []
 
 apidoc_modules = [
     {
-        'path': '../../planarity/',
+        "path": "../../planarity/",
         # Must be set so that any .rst files at the root of the source directory
         # don't get wiped out
-        'destination': 'api',
-        'separate_modules': True,
+        "destination": "api",
+        "separate_modules": True,
     },
 ]
 
 autoclass_content = "both"  # Add __init__ doc (ie. params) to class summaries
-html_show_sourcelink = False  # Remove 'view source code' from top of page (for html, not python)
+# Remove 'view source code' from top of page (for html, not python)
+html_show_sourcelink = False
 set_type_checking_flag = True  # Enable 'expensive' imports for sphinx_autodoc_typehints
 nbsphinx_allow_errors = True  # Continue through Jupyter errors
-add_module_names = False # Remove namespaces from class/method signatures
+add_module_names = False  # Remove namespaces from class/method signatures
 
 # Links to external official documentation; always verify objects.inv is
 # available with the chosen stem.
 intersphinx_mapping = {
-    'python': ('https://docs.python.org/3', None),
-    'networkx': ('https://networkx.org/documentation/stable/', None),
-    'matplotlib': ('https://matplotlib.org/', None),
+    "python": ("https://docs.python.org/3", None),
+    "networkx": ("https://networkx.org/documentation/stable/", None),
+    "matplotlib": ("https://matplotlib.org/", None),
 }
 
 # Napoleon settings
@@ -78,16 +80,16 @@ napoleon_type_aliases = {
 napoleon_attr_annotations = True
 
 # Warn about all missing references
-nitpicky=True
+nitpicky = True
 
 # -- Options for HTML output -------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#options-for-html-output
 
 # The name of the Pygments (syntax highlighting) style to use.
-pygments_style = 'sphinx'
+pygments_style = "sphinx"
 
-html_theme = 'alabaster'
-html_static_path = ['_static']
+html_theme = "alabaster"
+html_static_path = ["_static"]
 
 # Resolves error "! LaTeX Error: Too deeply nested." pertaining to unordered
 # lists

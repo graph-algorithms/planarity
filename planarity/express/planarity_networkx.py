@@ -1,8 +1,9 @@
 """NetworkX interface to planarity."""
+
 import planarity
 
 __all__ = [
-    'kuratowski_subgraph',
+    "kuratowski_subgraph",
 ]
 
 
@@ -33,7 +34,7 @@ def kuratowski_subgraph(graph):
         ImportError: On failure to import ``NetworkX``.
     """
     try:
-        import networkx as nx # pylint: disable=import-outside-toplevel
+        import networkx as nx  # pylint: disable=import-outside-toplevel
     except ImportError as networkx_import_error:
         raise ImportError(
             "NetworkX required for kuratowski_subgraph()"

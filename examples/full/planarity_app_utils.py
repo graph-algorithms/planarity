@@ -1,10 +1,11 @@
 """Utilities to support planarity app implementation"""
+
 __all__ = [
-    "PLANARITY_PACKAGE_INFO",
-    "PLANARITY_ALGORITHM_SPECIFIERS",
     "ALGORITHM_SPECIFIER_NAME_CORRESPONDENCE",
     "ALGORITHM_SPECIFIER_OUTPUT_CORRESPONDENCE",
     "EMBED_RESULT_NAME_CORRESPONDENCE",
+    "PLANARITY_ALGORITHM_SPECIFIERS",
+    "PLANARITY_PACKAGE_INFO",
     "extend_graph",
     "get_embed_flags",
 ]
@@ -39,6 +40,7 @@ def PLANARITY_PACKAGE_INFO() -> str:
         "\n===================================================\n"
     )
 
+
 def PLANARITY_ALGORITHM_SPECIFIERS() -> tuple[str, ...]:
     """Returns immutable tuple containing algorithm command specifiers"""
     return ("p", "d", "o", "2", "3", "4")
@@ -47,25 +49,25 @@ def PLANARITY_ALGORITHM_SPECIFIERS() -> tuple[str, ...]:
 def ALGORITHM_SPECIFIER_NAME_CORRESPONDENCE() -> dict[str, str]:
     """Returns mapping of command specifier to name"""
     return {
-            "p": "Planarity",
-            "d": "Draw Planar",
-            "o": "Outerplanarity",
-            "2": "K_{2, 3} Search",
-            "3": "K_{3, 3} Search",
-            "4": "K_4 Search",
-        }
+        "p": "Planarity",
+        "d": "Draw Planar",
+        "o": "Outerplanarity",
+        "2": "K_{2, 3} Search",
+        "3": "K_{3, 3} Search",
+        "4": "K_4 Search",
+    }
 
 
 def ALGORITHM_SPECIFIER_OUTPUT_CORRESPONDENCE() -> dict[str, str]:
     """Returns mapping of command specifier to output type"""
     return {
-            "p": "planar",
-            "d": "planar",
-            "o": "outerplanar",
-            "2": "K_{2, 3}-free",
-            "3": "K_{3, 3}-free",
-            "4": "K_4-free",
-        }
+        "p": "planar",
+        "d": "planar",
+        "o": "outerplanar",
+        "2": "K_{2, 3}-free",
+        "3": "K_{3, 3}-free",
+        "4": "K_4-free",
+    }
 
 
 def EMBED_RESULT_NAME_CORRESPONDENCE() -> dict[int, str]:
@@ -78,7 +80,8 @@ def EMBED_RESULT_NAME_CORRESPONDENCE() -> dict[int, str]:
 
 
 def extend_graph(theGraph: Graph, command: str) -> None:
-    """Extend the graph with structures, methods, and method overloads required by the specified algorithm.
+    """Extend the graph with structures, methods, and method overloads required by
+    the specified algorithm.
 
     Args:
         graph: The Graph object to be extended

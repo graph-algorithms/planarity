@@ -36,12 +36,11 @@ def get_quiet_mode_str(quiet_mode_val: int) -> str:
 
 
 if __name__ == "__main__":
-    filename = 'DOES_NOT_EXIST.g6' if (len(sys.argv) < 2) else sys.argv[1]
+    filename = "DOES_NOT_EXIST.g6" if (len(sys.argv) < 2) else sys.argv[1]
     quiet_mode_val = gp_GetQuietMode()
 
-    if (quiet_mode_val != QUIETMODE_ALL):
-        raise RuntimeError(
-            "graphLib default quietMode expected to be QUIETMODE_ALL.")
+    if quiet_mode_val != QUIETMODE_ALL:
+        raise RuntimeError("graphLib default quietMode expected to be QUIETMODE_ALL.")
 
     graph = Graph()
     reader = G6ReadIterator(graph)
@@ -51,13 +50,13 @@ if __name__ == "__main__":
             "\tgp_ErrorMessage() MUST NOT appear before stacktrace, as "
             f"quietMode is {get_quiet_mode_str(quiet_mode_val)}:"
         )
-        print('-'*25)
+        print("-" * 25)
         reader.g6_InitReaderWithFileName(filename)
     except RuntimeError as e:
-        print('-'*25)
+        print("-" * 25)
         traceback.print_exception(e)
         print()
-        print('='*50)
+        print("=" * 50)
         print()
 
     gp_SetQuietMode(QUIETMODE_NONE)
@@ -68,10 +67,10 @@ if __name__ == "__main__":
             "\tgp_ErrorMessage() MUST appear before stacktrace, as "
             f"quietModeFlag is {get_quiet_mode_str(quiet_mode_val)}:"
         )
-        print('-'*25)
+        print("-" * 25)
         reader.g6_InitReaderWithFileName(filename)
     except RuntimeError as e:
-        print('-'*25)
+        print("-" * 25)
         traceback.print_exception(e)
 
     # Shouldn't actually get to this point if you chose an invalid filename, but

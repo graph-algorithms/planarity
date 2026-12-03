@@ -1,4 +1,5 @@
 """Functional interface to planarity."""
+
 import typing
 import warnings
 
@@ -6,17 +7,17 @@ import planarity
 from planarity.full.graphLib import WRITE_ADJLIST
 
 __all__ = [
-    'is_planar',
-    'kuratowski_edges',
-    'ascii',
-    'draw',
-    'read',
-    'write',
-    'mapping',
-    'convert_to_pgraph',
-    'convert_from_pgraph',
-    'pgraph_graph',
-    'networkx_graph'
+    "ascii",
+    "convert_from_pgraph",
+    "convert_to_pgraph",
+    "draw",
+    "is_planar",
+    "kuratowski_edges",
+    "mapping",
+    "networkx_graph",
+    "pgraph_graph",
+    "read",
+    "write",
 ]
 
 
@@ -120,23 +121,23 @@ def ascii(graph, outfileName=None) -> str | None:
         "with output_type='text/plain' and label_type='index' instead. "
         "Please refer to the Python warnings docs for how to suppress this "
         "DeprecationWarning.",
-        category=DeprecationWarning
+        category=DeprecationWarning,
     )
     return draw(
         graph=graph,
         outfileName=outfileName,
-        output_type='text/plain',
-        label_type='index',
+        output_type="text/plain",
+        label_type="index",
     )
 
 
 def draw(
-        graph,
-        outfileName=None,
-        output_type='image/png',
-        labels=True,
-        label_type='default',
-        **kwargs
+    graph,
+    outfileName=None,
+    output_type="image/png",
+    labels=True,
+    label_type="default",
+    **kwargs,
 ) -> str | None:
     """Draws a planar graph as an image or text.
 
@@ -219,12 +220,11 @@ def draw(
             output_type=output_type,
             labels=labels,
             label_type=label_type,
-            **kwargs
+            **kwargs,
         )
     except ImportError as import_error:
         raise ImportError(
-            "Please install missing dependencies in your current environment "
-            "and retry."
+            "Please install missing dependencies in your current environment and retry."
         ) from import_error
 
 
@@ -257,7 +257,7 @@ def read(path: str) -> planarity.PGraph:
     return pg
 
 
-def write(graph, path: str = 'stdout', writeMode: int = WRITE_ADJLIST) -> None:
+def write(graph, path: str = "stdout", writeMode: int = WRITE_ADJLIST) -> None:
     """Writes the graph to ``path``.
 
     Constructs a
@@ -373,9 +373,9 @@ def convert_from_pgraph(pgraph, to_type):
         ValueError: if ``to_type`` is not one of the supported graph
             representations.
     """
-    if to_type == 'networkx':
+    if to_type == "networkx":
         try:
-            import networkx as nx # pylint: disable=import-outside-toplevel
+            import networkx as nx  # pylint: disable=import-outside-toplevel
         except ImportError as networkx_import_error:
             raise ImportError(
                 "NetworkX required to convert to a networkx.Graph"
@@ -385,7 +385,7 @@ def convert_from_pgraph(pgraph, to_type):
         graph.add_edges_from(pgraph.edges(include_drawplanar_edge_info=True))
         return graph
 
-    if to_type not in ('edgelist', 'dictofdicts', 'dictofsets', 'dictoflists'):
+    if to_type not in ("edgelist", "dictofdicts", "dictofsets", "dictoflists"):
         raise ValueError(
             "to_type must be one of 'networkx', 'edgelist', 'dictofdicts', "
             "'dictofsets', or 'dictoflists', not "
@@ -395,17 +395,17 @@ def convert_from_pgraph(pgraph, to_type):
     nodes = pgraph.nodes()
     edges = pgraph.edges()
 
-    if to_type == 'edgelist':
+    if to_type == "edgelist":
         return [(u, v) for u, v in edges]
 
-    if to_type == 'dictofdicts':
+    if to_type == "dictofdicts":
         graph = {node: {} for node in nodes}
         for u, v in edges:
             graph[u][v] = {}
             graph[v][u] = {}
         return graph
 
-    if to_type == 'dictofsets':
+    if to_type == "dictofsets":
         graph = {node: set() for node in nodes}
         for u, v in edges:
             graph[u].add(v)
@@ -441,7 +441,7 @@ def pgraph_graph(graph):
         "The Express API's pgraph_graph() function is deprecated; please call "
         "convert_to_pgraph() instead. Please refer to the Python warnings docs "
         "for how to suppress this DeprecationWarning.",
-        category=DeprecationWarning
+        category=DeprecationWarning,
     )
     return planarity.PGraph(graph)
 
@@ -471,6 +471,6 @@ def networkx_graph(pgraph):
         "call convert_from_pgraph() with to_type='networkx' instead. Please "
         "refer to the Python warnings docs for how to suppress this "
         "DeprecationWarning.",
-        category=DeprecationWarning
+        category=DeprecationWarning,
     )
-    return convert_from_pgraph(pgraph, to_type='networkx')
+    return convert_from_pgraph(pgraph, to_type="networkx")
