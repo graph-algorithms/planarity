@@ -45,17 +45,14 @@ class TestPlanarityExpressDraw:
     @pytest.fixture
     def edges(self):
         # Note the list of a fixture since this list is mutable.
+        # fmt: off
         return [
-            ("a", "c"),
-            ("a", "d"),
-            ("a", "e"),
-            ("b", "c"),
-            ("b", "d"),
-            ("b", "e"),
-            ("c", "d"),
-            ("c", "e"),
-            ("d", "e"),
+            ('a', 'c'), ('a', 'd'), ('a', 'e'),
+            ('b', 'c'), ('b', 'd'), ('b', 'e'),
+            ('c', 'd'), ('c', 'e'),
+            ('d', 'e'),
         ]
+        # fmt: on
 
     @pytest.fixture(params=["function", "method"])
     def draw(self, request, edges):
