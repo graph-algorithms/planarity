@@ -5,15 +5,63 @@ import pytest
 import planarity
 
 
-ADJLIST_TRIANGLE = "N=3\n1: 2 3 0\n2: 1 3 0\n3: 1 2 0\n"
-ADJLIST_ZERO_BASED_EDGE = "N=2\n0: 1 -1\n1: 0 -1\n"
-ADJLIST_ZERO_BASED_WITH_ISOLATED = "N=3\n0: 1 -1\n1: 0 -1\n2: -1\n"
-ADJLIST_SINGLE_VERTEX = "N=1\n1: 0\n"
-ADJLIST_WITH_ISOLATED_VERTEX = "N=3\n1: 2 0\n2: 1 0\n3: 0\n"
-ADJLIST_K5 = (
-    "N=5\n1: 2 3 4 5 0\n2: 1 3 4 5 0\n3: 1 2 4 5 0\n4: 1 2 3 5 0\n5: 1 2 3 4 0\n"
+# fmt: off
+
+ADJLIST_TRIANGLE = (
+    "N=3\n"
+    "1: 2 3 0\n"
+    "2: 1 3 0\n"
+    "3: 1 2 0\n"
 )
-LEDA_EDGE = "LEDA.GRAPH\nstring\nint\n-2\n2\n|{A}|\n|{B}|\n1\n1 2 0 |{e}|\n"
+
+ADJLIST_ZERO_BASED_EDGE = (
+    "N=2\n"
+    "0: 1 -1\n"
+    "1: 0 -1\n"
+)
+
+ADJLIST_ZERO_BASED_WITH_ISOLATED = (
+    "N=3\n"
+    "0: 1 -1\n"
+    "1: 0 -1\n"
+    "2: -1\n"
+)
+
+ADJLIST_SINGLE_VERTEX = (
+    "N=1\n"
+    "1: 0\n"
+)
+
+ADJLIST_WITH_ISOLATED_VERTEX = (
+    "N=3\n"
+    "1: 2 0\n"
+    "2: 1 0\n"
+    "3: 0\n"
+)
+
+ADJLIST_K5 = (
+    "N=5\n"
+    "1: 2 3 4 5 0\n"
+    "2: 1 3 4 5 0\n"
+    "3: 1 2 4 5 0\n"
+    "4: 1 2 3 5 0\n"
+    "5: 1 2 3 4 0\n"
+)
+
+LEDA_EDGE = (
+    "LEDA.GRAPH\n"
+    "string\n"
+    "int\n"
+    "-2\n"
+    "2\n"
+    "|{A}|\n"
+    "|{B}|\n"
+    "1\n"
+    "1 2 0 |{e}|\n"
+)
+
+# fmt: on
+
 # Declares a 59-vertex graph while carrying two of the 286 encoding
 # characters that order requires.
 INVALID_G6_TRUNCATED = ">>graph6<<zzz\n"
