@@ -5,18 +5,14 @@ import planarity
 # K5 is not planar
 # any of the following formats can bed used for representing the graph
 
+# fmt: off
 edgelist = [
-    (0, 1),
-    (0, 2),
-    (0, 3),
-    (0, 4),
-    (1, 2),
-    (1, 3),
-    (1, 4),
-    (2, 3),
-    (2, 4),
+    (0, 1), (0, 2), (0, 3), (0, 4),
+    (1, 2), (1, 3), (1, 4),
+    (2, 3), (2, 4),
     (3, 4),
 ]
+# fmt: on
 P = planarity.PGraph(edgelist)
 print(P.nodes())  # indexed from 1..n
 print(P.mapping())  # the node mapping
