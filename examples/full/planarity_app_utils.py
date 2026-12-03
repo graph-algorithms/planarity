@@ -80,9 +80,8 @@ def EMBED_RESULT_NAME_CORRESPONDENCE() -> dict[int, str]:
 
 
 def extend_graph(theGraph: Graph, command: str) -> None:
-    """Extend the graph with structures and methods required by the specified algorithm.
-
-    Method overloads required by the algorithm are also added.
+    """Extend the graph with structures, methods, and method overloads required by
+    the specified algorithm.
 
     Args:
         graph: The Graph object to be extended
