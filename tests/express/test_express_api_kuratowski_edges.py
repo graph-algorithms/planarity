@@ -4,18 +4,14 @@ import planarity
 class TestKuratowskiEdges:
     @classmethod
     def setup_class(self):
+        # fmt: off
         self.k5_edgelist = [
-            (0, 1),
-            (0, 2),
-            (0, 3),
-            (0, 4),
-            (1, 2),
-            (1, 3),
-            (1, 4),
-            (2, 3),
-            (2, 4),
+            (0, 1), (0, 2), (0, 3), (0, 4),
+            (1, 2), (1, 3), (1, 4),
+            (2, 3), (2, 4),
             (3, 4),
         ]
+        # fmt: on
 
     def test_kuratowski_k5(self):
         P = planarity.PGraph(self.k5_edgelist)
