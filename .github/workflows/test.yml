@@ -165,8 +165,8 @@ jobs:
           msystem: ${{ matrix.sys }}
           update: true
           install: >-
-            ${{ matrix.sys == 'UCRT64' && 'mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-python mingw-w64-ucrt-x86_64-python-pip' ||
-                'mingw-w64-clang-x86_64-clang mingw-w64-clang-x86_64-python mingw-w64-clang-x86_64-python-pip' }}
+            ${{ matrix.sys == 'UCRT64' && 'mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-python mingw-w64-ucrt-x86_64-python-pip mingw-w64-ucrt-x86_64-ninja' ||
+                'mingw-w64-clang-x86_64-clang mingw-w64-clang-x86_64-python mingw-w64-clang-x86_64-python-pip mingw-w64-clang-x86_64-ninja' }}
 
       - name: Configure compiler
         run: |
