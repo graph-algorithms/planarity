@@ -102,7 +102,7 @@ jobs:
         run: pytest -vv
 
   windows-msvc:
-    name: Windows MSVC cl (${{ matrix.arch }}) / Python ${{ matrix.python-version }}
+    name: Windows MSVC cl (x64) / Python ${{ matrix.python-version }}
     needs: [python-versions]
     timeout-minutes: 60
     runs-on: windows-latest
@@ -124,7 +124,7 @@ jobs:
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: ${{ matrix.python-version }}
-          architecture: ${{ (matrix.arch == 'x64' || matrix.arch == 'x86_amd64') && 'x64' || 'x86' }}
+          architecture: x64
 
       - name: Verify compiler
         shell: cmd
