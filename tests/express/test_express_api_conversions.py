@@ -193,8 +193,8 @@ class TestConvertToNetworkX:
         assert isinstance(H, nx.Graph)
         assert frozenset(H.nodes()) == frozenset(G.nodes())
         assert normalize(H.edges()) == normalize(G.edges())
-        # networkx_graph() is preserved and delegates to the generalized
-        # converter, so both entry points must produce the same graph.
+        # networkx_graph() keeps the original plain-Graph conversion, so for a
+        # graph with no embedding both entry points produce the same graph.
         K = planarity.networkx_graph(P)
         assert dict(K.nodes(data=True)) == dict(H.nodes(data=True))
         assert sorted(sorted(e) for e in K.edges()) == sorted(
@@ -216,16 +216,18 @@ class TestConvertToNetworkX:
         # Embedded graphs convert to a PlanarEmbedding whose adjacency lists
         # follow the embedding; the drawing data rides in the reserved
         # attribute keys (see #131).
-        for H in (
-            planarity.convert_from_pgraph(P, "networkx"),
-            planarity.networkx_graph(P),
-        ):
-            assert isinstance(H, nx.PlanarEmbedding)
-            assert dict(H.nodes(data=True)) == {
-                node: {"drawplanar_vertex_info": info}
-                for node, info in expected_nodes.items()
-            }
-            assert {
-                frozenset(e[:2]): e[2]["drawplanar_edge_info"]
-                for e in H.edges(data=True)
-            } == expected_edges
+        H = planarity.convert_from_pgraph(P, "networkx")
+        assert isinstance(H, nx.PlanarEmbedding)
+        assert dict(H.nodes(data=True)) == {
+            node: {"drawplanar_vertex_info": info}
+            for node, info in expected_nodes.items()
+        }
+        assert {
+            frozenset(e[:2]): e[2]["drawplanar_edge_info"] for e in H.edges(data=True)
+        } == expected_edges
+        # The deprecated networkx_graph() keeps returning a plain Graph with
+        # the drawing data stored as before.
+        K = planarity.networkx_graph(P)
+        assert not isinstance(K, nx.PlanarEmbedding)
+        assert dict(K.nodes(data=True)) == expected_nodes
+        assert {frozenset(e[:2]): e[2] for e in K.edges(data=True)} == expected_edges
