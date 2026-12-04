@@ -99,24 +99,28 @@ from .full.graphLib import (
     MINORTYPE_E6,
     MINORTYPE_E7,
 )
+
 # Surfaced from planarity/c/graphLib/planarityRelated/graphOuterplanarity.h
 from .full.graphLib import (
     OUTERPLANARITY_NAME,
     GRAPHFLAGS_EXTENDEDWITH_OUTERPLANARITY,
-
 )
+
 # Surfaced from planarity/c/graphLib/planarityRelated/graphDrawPlanar.h
 from .full.graphLib import (
     DRAWPLANAR_NAME,
 )
+
 # Surfaced from planarity/c/graphLib/homeomorphSearch/graphK23Search.h
 from .full.graphLib import (
     K23SEARCH_NAME,
 )
+
 # Surfaced from planarity/c/graphLib/homeomorphSearch/graphK33Search.h
 from .full.graphLib import (
     K33SEARCH_NAME,
 )
+
 # Surfaced from planarity/c/graphLib/homeomorphSearch/graphK4Search.h
 from .full.graphLib import (
     K4SEARCH_NAME,
