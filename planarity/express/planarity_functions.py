@@ -376,11 +376,11 @@ def convert_from_pgraph(pgraph, to_type):
             formats accepted by
             :py:class:`~planarity.express.planarity.PGraph` and illustrated in
             ``examples/express/graph_formats.py``. If the ``pgraph`` holds a
-            planar embedding, each adjacency representation lists every
-            neighbor of every vertex in embedding order, so each undirected
-            edge appears in both directions; otherwise each edge is listed
-            only once, in the direction produced by
-            :py:meth:`~planarity.express.planarity.PGraph.edges`.
+            planar embedding, each adjacency representation lists the
+            neighbors of every vertex in embedding order; otherwise the
+            neighbors are listed in the order of the PGraph's edges. Either
+            way, each undirected edge appears in both directions, for
+            ``'dictoflists'``, ``'dictofsets'``, and ``'dictofdicts'`` alike.
 
     Returns:
         The graph in the requested representation.
@@ -619,4 +619,13 @@ def networkx_graph(pgraph):
         "DeprecationWarning.",
         category=DeprecationWarning,
     )
-    return convert_from_pgraph(pgraph, to_type="networkx")
+    try:
+        import networkx as nx  # pylint: disable=import-outside-toplevel
+    except ImportError as networkx_import_error:
+        raise ImportError(
+            "NetworkX required to convert to a networkx.Graph"
+        ) from networkx_import_error
+    graph = nx.Graph()
+    graph.add_nodes_from(pgraph.nodes(include_drawplanar_vertex_info=True))
+    graph.add_edges_from(pgraph.edges(include_drawplanar_edge_info=True))
+    return graph
