@@ -32,7 +32,7 @@ def kuratowski_subgraph(graph):
         RuntimeError: if an error was encountered by C-layer methods such
             as ``gp_Embed()``.
         ImportError: On failure to import ``NetworkX``.
-    """
+    """  # noqa: E501
     try:
         import networkx as nx  # pylint: disable=import-outside-toplevel
     except ImportError as networkx_import_error:

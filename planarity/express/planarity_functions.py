@@ -122,6 +122,7 @@ def ascii(graph, outfileName=None) -> str | None:
         "Please refer to the Python warnings docs for how to suppress this "
         "DeprecationWarning.",
         category=DeprecationWarning,
+        stacklevel=2,
     )
     return draw(
         graph=graph,
@@ -582,12 +583,13 @@ def pgraph_graph(graph):
     Returns:
         A :py:class:`~planarity.express.planarity.PGraph` representing the same
         graph as the input ``graph``.
-    """
+    """  # noqa: E501
     warnings.warn(
         "The Express API's pgraph_graph() function is deprecated; please call "
         "convert_to_pgraph() instead. Please refer to the Python warnings docs "
         "for how to suppress this DeprecationWarning.",
         category=DeprecationWarning,
+        stacklevel=2,
     )
     return planarity.PGraph(graph)
 
@@ -611,13 +613,14 @@ def networkx_graph(pgraph):
 
     Raises:
         ImportError: On failure to import ``NetworkX``.
-    """
+    """  # noqa: E501
     warnings.warn(
         "The Express API's networkx_graph() function is deprecated; please "
         "call convert_from_pgraph() with to_type='networkx' instead. Please "
         "refer to the Python warnings docs for how to suppress this "
         "DeprecationWarning.",
         category=DeprecationWarning,
+        stacklevel=2,
     )
     try:
         import networkx as nx  # pylint: disable=import-outside-toplevel

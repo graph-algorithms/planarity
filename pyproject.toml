@@ -145,10 +145,6 @@ unfixable = []
 # Package __init__ modules intentionally re-export the public API.
 [tool.ruff.lint.per-file-ignores]
 "__init__.py" = ["F401", "F403"]
-# Sphinx cross-reference roles in these docstrings are too long to wrap at 88
-# columns, and the deprecation warnings predate the linter; leave both as-is
-# rather than change runtime behavior in a lint-only PR.
-"planarity/express/*.py" = ["E501", "B028"]
 
 [tool.ruff.format]
 # Like Black, use double quotes for strings.
