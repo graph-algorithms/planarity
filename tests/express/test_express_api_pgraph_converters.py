@@ -130,7 +130,7 @@ class TestPGraphDictOfListsConverters:
         G = planarity.PGraph(petersen)
         G_dl = planarity.convert_from_pgraph(G, "dictoflists")
         assert len(G_dl) == 10
-        assert _count_edges_dictoflists(G_dl) == 15
+        assert _count_edges_dictoflists(G_dl) == 30  # each edge listed from both ends
         _assert_zerobased(G_dl.keys())
 
         G2 = planarity.convert_to_pgraph(G_dl)
@@ -143,7 +143,7 @@ class TestPGraphDictOfListsConverters:
         G.embed_planar()
         G_dl = planarity.convert_from_pgraph(G, "dictoflists")
         assert len(G_dl) == 10
-        assert _count_edges_dictoflists(G_dl) == 12
+        assert _count_edges_dictoflists(G_dl) == 24  # each edge listed from both ends
         _assert_zerobased(G_dl.keys())
         assert not is_planar(G_dl)
 
@@ -170,7 +170,7 @@ class TestPGraphDictOfDictsConverters:
         G = planarity.PGraph(petersen)
         G_dd = planarity.convert_from_pgraph(G, "dictofdicts")
         assert len(G_dd) == 10
-        assert _count_edges_dictofdicts(G_dd) == 15
+        assert _count_edges_dictofdicts(G_dd) == 30  # each edge listed from both ends
         _assert_zerobased(G_dd.keys())
 
         G2 = planarity.convert_to_pgraph(G_dd)
@@ -183,7 +183,7 @@ class TestPGraphDictOfDictsConverters:
         G.embed_planar()
         G_dd = planarity.convert_from_pgraph(G, "dictofdicts")
         assert len(G_dd) == 10
-        assert _count_edges_dictofdicts(G_dd) == 12
+        assert _count_edges_dictofdicts(G_dd) == 24  # each edge listed from both ends
         _assert_zerobased(G_dd.keys())
         assert not is_planar(G_dd)
 
