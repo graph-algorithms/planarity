@@ -410,7 +410,7 @@ def convert_from_pgraph(pgraph, to_type):
             f"'dictoflists', not '{to_type}'"
         )
 
-    if to_type == 'edgelist':
+    if to_type == "edgelist":
         return [(u, v) for u, v in pgraph.edges()]
 
     embed_flags = pgraph.embed_flags()
@@ -423,26 +423,22 @@ def convert_from_pgraph(pgraph, to_type):
     if has_embedding:
         adjacency = pgraph.adjacency_lists()
 
-        if to_type == 'dictofsets':
-            return {node: set(neighbors) for node, neighbors in
-                    adjacency.items()}
+        if to_type == "dictofsets":
+            return {node: set(neighbors) for node, neighbors in adjacency.items()}
 
-        if to_type == 'dictoflists':
-            return {node: list(neighbors) for node, neighbors in
-                    adjacency.items()}
+        if to_type == "dictoflists":
+            return {node: list(neighbors) for node, neighbors in adjacency.items()}
 
         return _embedded_pgraph_to_dictofdicts(pgraph, adjacency, embed_flags)
 
     nodes = pgraph.nodes()
     edges = pgraph.edges()
 
-    if to_type == "edgelist":
-        return [(u, v) for u, v in edges]
-
     if to_type == "dictofdicts":
         graph = {node: {} for node in nodes}
         for u, v in edges:
             graph[u][v] = {}
+            graph[v][u] = {}
         return graph
 
     if to_type == "dictofsets":
@@ -455,6 +451,7 @@ def convert_from_pgraph(pgraph, to_type):
     graph = {node: [] for node in nodes}
     for u, v in edges:
         graph[u].append(v)
+        graph[v].append(u)
     return graph
 
 
@@ -501,13 +498,11 @@ def _convert_from_pgraph_to_networkx(pgraph, nx):
             reference_neighbor = neighbor
 
     if has_drawing:
-        for node, vertex_info in pgraph.nodes(
-            include_drawplanar_vertex_info=True
-        ):
-            embedding.nodes[node]['drawplanar_vertex_info'] = vertex_info
+        for node, vertex_info in pgraph.nodes(include_drawplanar_vertex_info=True):
+            embedding.nodes[node]["drawplanar_vertex_info"] = vertex_info
         for u, v, edge_info in pgraph.edges(include_drawplanar_edge_info=True):
-            embedding[u][v]['drawplanar_edge_info'] = edge_info
-            embedding[v][u]['drawplanar_edge_info'] = edge_info
+            embedding[u][v]["drawplanar_edge_info"] = edge_info
+            embedding[v][u]["drawplanar_edge_info"] = edge_info
 
     return embedding
 
@@ -540,8 +535,8 @@ def _embedded_pgraph_to_dictofdicts(pgraph, adjacency, embed_flags):
 
     if has_drawing:
         for reserved_key in (
-            'drawplanar_vertex_info',
-            'drawplanar_edge_info',
+            "drawplanar_vertex_info",
+            "drawplanar_edge_info",
         ):
             if reserved_key in adjacency:
                 raise ValueError(
@@ -562,12 +557,10 @@ def _embedded_pgraph_to_dictofdicts(pgraph, adjacency, embed_flags):
         for neighbor in neighbors:
             edge_data = {}
             if has_drawing:
-                edge_data['drawplanar_edge_info'] = (
-                    edge_infos.get((node, neighbor), {})
-                )
+                edge_data["drawplanar_edge_info"] = edge_infos.get((node, neighbor), {})
             inner[neighbor] = edge_data
         if has_drawing:
-            inner['drawplanar_vertex_info'] = vertex_infos.get(node, {})
+            inner["drawplanar_vertex_info"] = vertex_infos.get(node, {})
         graph[node] = inner
     return graph
 
@@ -599,16 +592,25 @@ def pgraph_graph(graph):
     return planarity.PGraph(graph)
 
 
-def networkx_graph(P):
-    """Converts a PGraph to a NetworkX graph.
+def networkx_graph(pgraph):
+    """[DEPRECATED] Builds a :external+networkx:py:class:`networkx.Graph` from a :py:class:`~planarity.express.planarity.PGraph`.
 
-    .. deprecated:: 1.0.0
-       Use :func:`convert_from_pgraph` with ``to_type='networkx'`` instead.
+    .. version-deprecated:: 1.1.0
+        Use :py:func:`~planarity.express.planarity_functions.convert_from_pgraph`
+        with ``to_type='networkx'`` instead.
+        Refer to :external+python:ref:`warning-suppress` to suppress the
+        :external+python:py:func:`warnings.warn` function.
 
-    For compatibility, this delegates to :func:`convert_from_pgraph`, so a
-    planar embedded graph converts to a :class:`networkx.PlanarEmbedding`
-    whose adjacency lists follow the embedding, and other graphs convert to
-    a plain :class:`networkx.Graph`.
+    Args:
+        pgraph: A :py:class:`~planarity.express.planarity.PGraph` to convert to
+            a A :external+networkx:py:class:`networkx.Graph`.
+
+    Returns:
+        A :external+networkx:py:class:`networkx.Graph` built from a
+        :py:class:`~planarity.express.planarity.PGraph`.
+
+    Raises:
+        ImportError: On failure to import ``NetworkX``.
     """
     warnings.warn(
         "The Express API's networkx_graph() function is deprecated; please "
