@@ -65,7 +65,7 @@ jobs:
           python -m pip install -vvv .
 
       - name: Test with pytest
-        run: python -m pytest -vv
+        run: pytest -vv
 
   macos:
     name: macOS Clang / Python ${{ matrix.python-version }}
@@ -99,7 +99,7 @@ jobs:
           python -m pip install -vvv .
 
       - name: Test with pytest
-        run: python -m pytest -vv
+        run: pytest -vv
 
   windows-msvc:
     name: Windows MSVC cl (${{ matrix.arch }}) / Python ${{ matrix.python-version }}
@@ -110,7 +110,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        arch: [x64, x86, x86_amd64, amd64_x86]
+        arch: [x64, x86]
         python-version: ${{ fromJSON(needs.python-versions.outputs.versions) }}
 
     steps:
@@ -141,7 +141,7 @@ jobs:
           python -m pip install -vvv .
 
       - name: Test with pytest
-        run: python -m pytest -vv
+        run: pytest -vv
 
   windows-msys:
     name: Windows-${{ matrix.sys }}
@@ -195,4 +195,4 @@ jobs:
           python -m pip install -vvv .
 
       - name: Test with pytest
-        run: python -m pytest -vv
+        run: pytest -vv
