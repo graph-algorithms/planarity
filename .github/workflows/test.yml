@@ -61,7 +61,7 @@ jobs:
       - name: Install Python dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install -r requirements/test-requirements.txt
+          python -m pip install -r requirements/test-requirements.txt
           python -m pip install -vvv .
 
       - name: Test with pytest
@@ -95,7 +95,7 @@ jobs:
       - name: Install Python dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install -r requirements/test-requirements.txt
+          python -m pip install -r requirements/test-requirements.txt
           python -m pip install -vvv .
 
       - name: Test with pytest
@@ -137,7 +137,7 @@ jobs:
       - name: Install Python dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install -r requirements/test-requirements.txt
+          python -m pip install -r requirements/test-requirements.txt
           python -m pip install -vvv .
 
       - name: Test with pytest
@@ -165,7 +165,10 @@ jobs:
           msystem: ${{ matrix.sys }}
           update: true
           install: >-
-            ${{ matrix.sys == 'UCRT64' && 'mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-python mingw-w64-ucrt-x86_64-python-pip mingw-w64-ucrt-x86_64-ninja' ||
+            git
+            patch
+            ${{ matrix.sys == 'UCRT64' &&
+                'mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-python mingw-w64-ucrt-x86_64-python-pip mingw-w64-ucrt-x86_64-ninja' ||
                 'mingw-w64-clang-x86_64-clang mingw-w64-clang-x86_64-python mingw-w64-clang-x86_64-python-pip mingw-w64-clang-x86_64-ninja' }}
 
       - name: Configure compiler
@@ -188,7 +191,7 @@ jobs:
       - name: Install Python dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install -r requirements/test-requirements.txt
+          python -m pip install -r requirements/test-requirements.txt
           python -m pip install -vvv .
 
       - name: Test with pytest
