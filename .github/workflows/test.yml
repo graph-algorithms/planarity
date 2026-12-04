@@ -65,7 +65,7 @@ jobs:
           python -m pip install -vvv .
 
       - name: Test with pytest
-        run: pytest -vv
+        run: python -m pytest -vv
 
   macos:
     name: macOS Clang / Python ${{ matrix.python-version }}
@@ -99,7 +99,7 @@ jobs:
           python -m pip install -vvv .
 
       - name: Test with pytest
-        run: pytest -vv
+        run: python -m pytest -vv
 
   windows-msvc:
     name: Windows MSVC cl (${{ matrix.arch }}) / Python ${{ matrix.python-version }}
@@ -141,7 +141,7 @@ jobs:
           python -m pip install -vvv .
 
       - name: Test with pytest
-        run: pytest -vv
+        run: python -m pytest -vv
 
   windows-msys:
     name: Windows-${{ matrix.sys }}
@@ -168,8 +168,8 @@ jobs:
             git
             patch
             ${{ matrix.sys == 'UCRT64' &&
-                'mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-python mingw-w64-ucrt-x86_64-python-pip mingw-w64-ucrt-x86_64-ninja' ||
-                'mingw-w64-clang-x86_64-clang mingw-w64-clang-x86_64-python mingw-w64-clang-x86_64-python-pip mingw-w64-clang-x86_64-ninja' }}
+                'mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-python mingw-w64-ucrt-x86_64-python-pip mingw-w64-ucrt-x86_64-ninja mingw-w64-ucrt-x86_64-python-matplotlib' ||
+                'mingw-w64-clang-x86_64-clang mingw-w64-clang-x86_64-python mingw-w64-clang-x86_64-python-pip mingw-w64-clang-x86_64-ninja mingw-w64-clang-x86_64-python-matplotlib' }}
 
       - name: Configure compiler
         run: |
@@ -195,4 +195,4 @@ jobs:
           python -m pip install -vvv .
 
       - name: Test with pytest
-        run: pytest -vv
+        run: python -m pytest -vv
