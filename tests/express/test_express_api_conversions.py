@@ -112,7 +112,15 @@ class TestConvertFromPGraph:
         P = planarity.convert_to_pgraph(k5_edgelist)
         graph = planarity.convert_from_pgraph(P, "dictoflists")
         assert all(isinstance(adjacency, list) for adjacency in graph.values())
-        assert normalize(graph) == normalize(k5_dictoflists)
+        # Every edge is listed from both of its ends (see #131), in the
+        # PGraph's edge ordering.
+        assert {node: sorted(adjacency) for node, adjacency in graph.items()} == {
+            0: [1, 2, 3, 4],
+            1: [0, 2, 3, 4],
+            2: [0, 1, 3, 4],
+            3: [0, 1, 2, 4],
+            4: [0, 1, 2, 3],
+        }
 
     def test_isolated_vertex_is_preserved(self):
         P = planarity.convert_to_pgraph(with_isolate_dictofsets)
@@ -138,7 +146,11 @@ class TestConvertFromPGraph:
         for to_type, graph in k5_formats.items():
             P = planarity.convert_to_pgraph(graph)
             converted = planarity.convert_from_pgraph(P, to_type)
-            assert normalize(converted) == normalize(graph)
+            # Unembedded adjacency formats convert one direction per edge
+            # (see #131), so compare the graphs rather than the mappings.
+            Q = planarity.convert_to_pgraph(converted)
+            assert frozenset(Q.nodes()) == frozenset(P.nodes())
+            assert normalize(Q.edges()) == normalize(P.edges())
 
     def test_original_labels_are_preserved(self):
         # PGraph accepts arbitrary hashable labels; conversions must give back
@@ -181,8 +193,9 @@ class TestConvertToNetworkX:
         assert isinstance(H, nx.Graph)
         assert frozenset(H.nodes()) == frozenset(G.nodes())
         assert normalize(H.edges()) == normalize(G.edges())
-        # networkx_graph() is preserved and delegates to the generalized
-        # converter, so both entry points must produce the same graph.
+        # networkx_graph() keeps the original plain networkx.Graph conversion,
+        # so for a graph with no embedding both entry points produce the same
+        # graph.
         K = planarity.networkx_graph(P)
         assert dict(K.nodes(data=True)) == dict(H.nodes(data=True))
         assert sorted(sorted(e) for e in K.edges()) == sorted(
@@ -201,11 +214,21 @@ class TestConvertToNetworkX:
         }
         assert any(expected_nodes.values())
         assert any(expected_edges.values())
-        for H in (
-            planarity.convert_from_pgraph(P, "networkx"),
-            planarity.networkx_graph(P),
-        ):
-            assert dict(H.nodes(data=True)) == expected_nodes
-            assert {
-                frozenset(e[:2]): e[2] for e in H.edges(data=True)
-            } == expected_edges
+        # Embedded graphs convert to a PlanarEmbedding whose adjacency lists
+        # follow the embedding; the drawing data rides in the reserved
+        # attribute keys (see #131).
+        H = planarity.convert_from_pgraph(P, "networkx")
+        assert isinstance(H, nx.PlanarEmbedding)
+        assert dict(H.nodes(data=True)) == {
+            node: {"drawplanar_vertex_info": info}
+            for node, info in expected_nodes.items()
+        }
+        assert {
+            frozenset(e[:2]): e[2]["drawplanar_edge_info"] for e in H.edges(data=True)
+        } == expected_edges
+        # The deprecated networkx_graph() keeps returning a plain networkx.Graph
+        # with the drawing data stored as before.
+        K = planarity.networkx_graph(P)
+        assert not isinstance(K, nx.PlanarEmbedding)
+        assert dict(K.nodes(data=True)) == expected_nodes
+        assert {frozenset(e[:2]): e[2] for e in K.edges(data=True)} == expected_edges
