@@ -606,7 +606,7 @@ cdef class PGraph:
 
         return cplanarity.gp_GetEmbedFlags(self.theGraph)
 
-    def adjacency_lists(self) -> dict:
+    def adjacency_lists(self) -> dict[typing.Any, list[typing.Any]]:
         """Returns the graph's adjacency lists (with original node labels).
 
         The adjacency list of each vertex is given in the graph's stored
