@@ -10,29 +10,37 @@ except ImportError:
 import planarity
 from planarity.express.planarity_functions import is_planar
 
+
 # Edge list version of the Petersen.0-based.txt sample from the EAPS, 0-based
 # with edges of the form (v, w) where v < w. The Petersen graph is non-planar
-# because it contains a subgraph homeomorphic to K_{3,3}.
-petersen = [
-    (0, 1),
-    (0, 4),
-    (0, 5),
-    (1, 2),
-    (1, 6),
-    (2, 3),
-    (2, 7),
-    (3, 4),
-    (3, 8),
-    (4, 9),
-    (5, 7),
-    (5, 8),
-    (6, 8),
-    (6, 9),
-    (7, 9),
-]
+# because it contains a subgraph homeomorphic to K_{3,3}. Since a list is
+# mutable, each test gets a fresh copy from the fixture so that test data
+# cannot be contaminated by another test.
+@pytest.fixture
+def petersen():
+    # fmt: off
+    return [
+        (0, 1), (0, 4), (0, 5),
+        (1, 2), (1, 6),
+        (2, 3), (2, 7),
+        (3, 4), (3, 8),
+        (4, 9),
+        (5, 7), (5, 8),
+        (6, 8), (6, 9),
+        (7, 9),
+    ]
+    # fmt: on
+
 
 # The Petersen graph with edges (1, 2) and (3, 4) deleted is planar.
-petersen_minus_2 = [e for e in petersen if e not in ((1, 2), (3, 4))]
+@pytest.fixture
+def petersen_minus_2(petersen):
+    petersen_minus_2_edges = list(petersen)
+
+    petersen_minus_2_edges.remove((1, 2))
+    petersen_minus_2_edges.remove((3, 4))
+
+    return petersen_minus_2_edges
 
 
 def _assert_edgelist_matches(actual, expected):
@@ -58,12 +66,15 @@ def _count_edges_dictofdicts(g_dd):
 
 
 def _count_edges_networkx_undirected(g_nx):
+    """Counts the undirected edges of a networkx graph. Each of ``(u, v)`` and
+    ``(v, u)`` maps to the same ``frozenset({u, v})``, so the set comprehension
+    counts a doubled-up edge only once."""
     return len({frozenset((u, v)) for u, v in g_nx.edges()})
 
 
 @pytest.mark.skipif(not TEST_ENV_HAS_NETWORKX, reason="NetworkX not importable")
 class TestPGraphNetworkXConverters:
-    def test_petersen_unembedded_returns_plain_graph(self):
+    def test_petersen_unembedded_returns_plain_graph(self, petersen):
         G = planarity.PGraph(petersen)
         G_nx = planarity.convert_from_pgraph(G, "networkx")
         assert isinstance(G_nx, nx.Graph)
@@ -76,26 +87,31 @@ class TestPGraphNetworkXConverters:
             planarity.convert_from_pgraph(G2, "edgelist"), petersen
         )
 
-    def test_petersen_nonembeddable_returns_plain_graph(self):
+    def test_petersen_nonembeddable_returns_plain_graph(self, petersen):
         G = planarity.PGraph(petersen)
         G.embed_planar()
         G_nx = planarity.convert_from_pgraph(G, "networkx")
         assert isinstance(G_nx, nx.Graph)
         assert not isinstance(G_nx, nx.PlanarEmbedding)
         assert G_nx.number_of_nodes() == 10
+        # The obstruction to planarity found in the non-planar graph has 12
+        # edges.
         assert _count_edges_networkx_undirected(G_nx) == 12
 
-    def test_planar_embed_planar_returns_planar_embedding(self):
+    def test_planar_embed_planar_returns_planar_embedding(self, petersen_minus_2):
         G = planarity.PGraph(petersen_minus_2)
         G.embed_planar()
         G_nx = planarity.convert_from_pgraph(G, "networkx")
         assert isinstance(G_nx, nx.PlanarEmbedding)
         assert G_nx.number_of_nodes() == 10
+        # The 13-edge graph is planar, so no edges are missing.
         assert _count_edges_networkx_undirected(G_nx) == 13
         # Succeeds only if the planar embedding was correctly stored in G_nx
         G_nx.check_structure()
 
-    def test_planar_embed_drawplanar_returns_planar_embedding_with_info(self):
+    def test_planar_embed_drawplanar_returns_planar_embedding_with_info(
+        self, petersen_minus_2
+    ):
         G = planarity.PGraph(petersen_minus_2)
         G.embed_drawplanar()
         G_nx = planarity.convert_from_pgraph(G, "networkx")
@@ -109,7 +125,7 @@ class TestPGraphNetworkXConverters:
         first_edge = next(iter(G_nx.edges()))
         assert "drawplanar_edge_info" in G_nx[first_edge[0]][first_edge[1]]
 
-    def test_planar_embedding_roundtrip_via_to_undirected(self):
+    def test_planar_embedding_roundtrip_via_to_undirected(self, petersen_minus_2):
         G = planarity.PGraph(petersen_minus_2)
         G.embed_planar()
         G_nx = planarity.convert_from_pgraph(G, "networkx")
@@ -126,7 +142,7 @@ class TestPGraphNetworkXConverters:
 
 
 class TestPGraphDictOfListsConverters:
-    def test_petersen_unembedded(self):
+    def test_petersen_unembedded(self, petersen):
         G = planarity.PGraph(petersen)
         G_dl = planarity.convert_from_pgraph(G, "dictoflists")
         assert len(G_dl) == 10
@@ -138,7 +154,7 @@ class TestPGraphDictOfListsConverters:
             planarity.convert_from_pgraph(G2, "edgelist"), petersen
         )
 
-    def test_petersen_nonembeddable(self):
+    def test_petersen_nonembeddable(self, petersen):
         G = planarity.PGraph(petersen)
         G.embed_planar()
         G_dl = planarity.convert_from_pgraph(G, "dictoflists")
@@ -147,7 +163,7 @@ class TestPGraphDictOfListsConverters:
         _assert_zerobased(G_dl.keys())
         assert not is_planar(G_dl)
 
-    def test_planar_embed_planar(self):
+    def test_planar_embed_planar(self, petersen_minus_2):
         G = planarity.PGraph(petersen_minus_2)
         G.embed_planar()
         G_dl = planarity.convert_from_pgraph(G, "dictoflists")
@@ -156,7 +172,7 @@ class TestPGraphDictOfListsConverters:
         _assert_zerobased(G_dl.keys())
         assert is_planar(G_dl)
 
-    def test_planar_embed_drawplanar(self):
+    def test_planar_embed_drawplanar(self, petersen_minus_2):
         G = planarity.PGraph(petersen_minus_2)
         G.embed_drawplanar()
         G_dl = planarity.convert_from_pgraph(G, "dictoflists")
@@ -166,7 +182,7 @@ class TestPGraphDictOfListsConverters:
 
 
 class TestPGraphDictOfDictsConverters:
-    def test_petersen_unembedded(self):
+    def test_petersen_unembedded(self, petersen):
         G = planarity.PGraph(petersen)
         G_dd = planarity.convert_from_pgraph(G, "dictofdicts")
         assert len(G_dd) == 10
@@ -178,7 +194,7 @@ class TestPGraphDictOfDictsConverters:
             planarity.convert_from_pgraph(G2, "edgelist"), petersen
         )
 
-    def test_petersen_nonembeddable(self):
+    def test_petersen_nonembeddable(self, petersen):
         G = planarity.PGraph(petersen)
         G.embed_planar()
         G_dd = planarity.convert_from_pgraph(G, "dictofdicts")
@@ -187,7 +203,7 @@ class TestPGraphDictOfDictsConverters:
         _assert_zerobased(G_dd.keys())
         assert not is_planar(G_dd)
 
-    def test_planar_embed_planar(self):
+    def test_planar_embed_planar(self, petersen_minus_2):
         G = planarity.PGraph(petersen_minus_2)
         G.embed_planar()
         G_dd = planarity.convert_from_pgraph(G, "dictofdicts")
@@ -196,7 +212,7 @@ class TestPGraphDictOfDictsConverters:
         _assert_zerobased(G_dd.keys())
         assert is_planar(G_dd)
 
-    def test_planar_embed_drawplanar(self):
+    def test_planar_embed_drawplanar(self, petersen_minus_2):
         G = planarity.PGraph(petersen_minus_2)
         G.embed_drawplanar()
         G_dd = planarity.convert_from_pgraph(G, "dictofdicts")
