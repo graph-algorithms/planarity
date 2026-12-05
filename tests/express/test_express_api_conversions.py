@@ -193,8 +193,9 @@ class TestConvertToNetworkX:
         assert isinstance(H, nx.Graph)
         assert frozenset(H.nodes()) == frozenset(G.nodes())
         assert normalize(H.edges()) == normalize(G.edges())
-        # networkx_graph() keeps the original plain-Graph conversion, so for a
-        # graph with no embedding both entry points produce the same graph.
+        # networkx_graph() keeps the original plain networkx.Graph conversion,
+        # so for a graph with no embedding both entry points produce the same
+        # graph.
         K = planarity.networkx_graph(P)
         assert dict(K.nodes(data=True)) == dict(H.nodes(data=True))
         assert sorted(sorted(e) for e in K.edges()) == sorted(
@@ -225,8 +226,8 @@ class TestConvertToNetworkX:
         assert {
             frozenset(e[:2]): e[2]["drawplanar_edge_info"] for e in H.edges(data=True)
         } == expected_edges
-        # The deprecated networkx_graph() keeps returning a plain Graph with
-        # the drawing data stored as before.
+        # The deprecated networkx_graph() keeps returning a plain networkx.Graph
+        # with the drawing data stored as before.
         K = planarity.networkx_graph(P)
         assert not isinstance(K, nx.PlanarEmbedding)
         assert dict(K.nodes(data=True)) == expected_nodes
