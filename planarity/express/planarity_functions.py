@@ -395,6 +395,20 @@ def convert_from_pgraph(pgraph, to_type):
             vertex label collides with one of the reserved keys
             ``'drawplanar_vertex_info'`` or ``'drawplanar_edge_info'``.
     """
+    conversion_type_candidates = (
+        "networkx",
+        "edgelist",
+        "dictofdicts",
+        "dictofsets",
+        "dictoflists",
+    )
+    if to_type not in conversion_type_candidates:
+        raise ValueError(
+            "to_type must be one of "
+            f"{', '.join(repr(t) for t in conversion_type_candidates)}, "
+            f"not '{to_type}'"
+        )
+
     if to_type == "networkx":
         try:
             import networkx as nx  # pylint: disable=import-outside-toplevel
@@ -404,15 +418,8 @@ def convert_from_pgraph(pgraph, to_type):
             ) from networkx_import_error
         return _convert_from_pgraph_to_networkx(pgraph, nx)
 
-    if to_type not in ("edgelist", "dictofdicts", "dictofsets", "dictoflists"):
-        raise ValueError(
-            "to_type must be one of 'networkx', 'edgelist', 'dictofdicts', "
-            "'dictofsets', or "
-            f"'dictoflists', not '{to_type}'"
-        )
-
     if to_type == "edgelist":
-        return [(u, v) for u, v in pgraph.edges()]
+        return pgraph.edges(include_drawplanar_edge_info=False)
 
     embed_flags = pgraph.embed_flags()
     has_embedding = (
