@@ -641,8 +641,7 @@ cdef class PGraph:
             e = cplanarity.gp_GetFirstEdge(self.theGraph, v)
             while cplanarity.gp_IsEdge(self.theGraph, e):
                 nbr = cplanarity.gp_GetNeighbor(self.theGraph, e)
-                if nbr != cplanarity.NIL:
-                    neighbors.append(r[nbr])
+                neighbors.append(r[nbr])
                 e = cplanarity.gp_GetNextEdge(self.theGraph, e)
             adjacency[r[v]] = neighbors
 
