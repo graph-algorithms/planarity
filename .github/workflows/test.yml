@@ -1,0 +1,197 @@
+name: Test
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [ '**' ]
+    paths-ignore:
+      - '**/*.md'
+
+# See https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-workflow-concurrency
+# This limits the concurrency of entire workflow runs: if a new commit is pushed
+# to the current branch (i.e. same group, determined by workflow ID and the
+# ref for which the run was started), and if a previous run is still in
+# progress, the previous run will be cancelled and the new one will start.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  python-versions:
+    name: Define Python versions
+    runs-on: ubuntu-latest
+    outputs:
+      versions: ${{ steps.set-versions.outputs.versions }}
+
+    steps:
+      - name: Set Python versions
+        id: set-versions
+        run: |
+          echo 'versions=["3.11", "3.12", "3.13", "3.14", "3.15"]' >> "$GITHUB_OUTPUT"
+
+  linux:
+    name: Linux GCC / Python ${{ matrix.python-version }}
+    needs: [python-versions]
+    timeout-minutes: 60
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ${{ fromJSON(needs.python-versions.outputs.versions) }}
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install dependencies
+        run: |
+          sudo apt update -qq
+          sudo apt install -y build-essential python3-dev
+
+      - name: Verify compiler
+        run: gcc --version
+
+      - name: Python version
+        run: python --version
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements/test-requirements.txt
+          python -m pip install -vvv .
+
+      - name: Test with pytest
+        run: pytest -vv
+
+  macos:
+    name: macOS Clang / Python ${{ matrix.python-version }}
+    needs: [python-versions]
+    timeout-minutes: 60
+    runs-on: macos-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ${{ fromJSON(needs.python-versions.outputs.versions) }}
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Verify compiler
+        run: clang --version
+
+      - name: Python version
+        run: python --version
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements/test-requirements.txt
+          python -m pip install -vvv .
+
+      - name: Test with pytest
+        run: pytest -vv
+
+  windows-msvc:
+    name: Windows MSVC cl (x64) / Python ${{ matrix.python-version }}
+    needs: [python-versions]
+    timeout-minutes: 60
+    runs-on: windows-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ${{ fromJSON(needs.python-versions.outputs.versions) }}
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up MSVC Developer Command Prompt
+        uses: TheMrMilchmann/setup-msvc-dev@368ef7d1ee4d1171b31d4a7f67f4d954f903f5a9 # v4.1.0
+        with:
+          arch: x64
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python-version }}
+          architecture: x64
+
+      - name: Verify compiler
+        shell: cmd
+        run: cl.exe
+
+      - name: Python version
+        run: python --version
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements/test-requirements.txt
+          python -m pip install -vvv .
+
+      - name: Test with pytest
+        run: pytest -vv
+
+  windows-msys:
+    name: Windows-${{ matrix.sys }}
+    defaults:
+      run:
+        shell: msys2 {0}
+    timeout-minutes: 60
+    runs-on: windows-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        sys: [UCRT64, CLANG64]
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up MSYS2
+        uses: msys2/setup-msys2@3c51bf698df1e37b2261f53cb67797b97761185c # v2.34.0
+        with:
+          msystem: ${{ matrix.sys }}
+          update: true
+          install: >-
+            git
+            patch
+            ${{ matrix.sys == 'UCRT64' &&
+                'mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-python mingw-w64-ucrt-x86_64-python-pip mingw-w64-ucrt-x86_64-ninja mingw-w64-ucrt-x86_64-python-matplotlib' ||
+                'mingw-w64-clang-x86_64-clang mingw-w64-clang-x86_64-python mingw-w64-clang-x86_64-python-pip mingw-w64-clang-x86_64-ninja mingw-w64-clang-x86_64-python-matplotlib' }}
+
+      - name: Configure compiler
+        run: |
+          if [[ "${{ matrix.sys }}" == "UCRT64" ]]; then
+            echo "CC=gcc" >> "$GITHUB_ENV"
+            echo "CXX=g++" >> "$GITHUB_ENV"
+          else
+            echo "CC=clang" >> "$GITHUB_ENV"
+            echo "CXX=clang++" >> "$GITHUB_ENV"
+          fi
+
+      - name: Verify compiler
+        run: |
+          gcc --version || clang --version
+
+      - name: Python version
+        run: python --version
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements/test-requirements.txt
+          python -m pip install -vvv .
+
+      - name: Test with pytest
+        run: pytest -vv
