@@ -395,6 +395,15 @@ def convert_from_pgraph(pgraph, to_type):
             vertex label collides with one of the reserved keys
             ``'drawplanar_vertex_info'`` or ``'drawplanar_edge_info'``.
     """
+    if not isinstance(pgraph, planarity.PGraph):
+        raise ValueError("Input graph is not a PGraph.")
+
+    workflow_status = pgraph.embedding_workflow_status()
+    if workflow_status not in (planarity.OK, planarity.NONEMBEDDABLE):
+        raise RuntimeError(
+            "Unable to convert because PGraph is in an error state."
+        )
+
     conversion_type_candidates = (
         "networkx",
         "edgelist",

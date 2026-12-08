@@ -94,9 +94,11 @@ class TestPGraphNetworkXConverters:
         assert isinstance(G_nx, nx.Graph)
         assert not isinstance(G_nx, nx.PlanarEmbedding)
         assert G_nx.number_of_nodes() == 10
-        # The obstruction to planarity found in the non-planar graph has 12
-        # edges.
-        assert _count_edges_networkx_undirected(G_nx) == 12
+        # The obstruction to planarity in a Petersen graph will have 12 or 13
+        # edges. The obstruction found by EAPS graphLib for the Petersen graph
+        # with this particular labelling has 12 edges.
+        num_edges_in_obstruction_found = _count_edges_networkx_undirected(G_nx)
+        assert num_edges_in_obstruction_found in (12, 13)
 
     def test_planar_embed_planar_returns_planar_embedding(self, petersen_minus_2):
         G = planarity.PGraph(petersen_minus_2)
@@ -104,7 +106,9 @@ class TestPGraphNetworkXConverters:
         G_nx = planarity.convert_from_pgraph(G, "networkx")
         assert isinstance(G_nx, nx.PlanarEmbedding)
         assert G_nx.number_of_nodes() == 10
-        # The 13-edge graph is planar, so no edges are missing.
+        # The particular 13-edge graph is planar, because the two edges removed
+        # are spoke edges; there are other pairs of edges that one might remove
+        # that would not remove the obstruction to planarity.
         assert _count_edges_networkx_undirected(G_nx) == 13
         # Succeeds only if the planar embedding was correctly stored in G_nx
         G_nx.check_structure()
@@ -208,7 +212,7 @@ class TestPGraphDictOfDictsConverters:
         G.embed_planar()
         G_dd = planarity.convert_from_pgraph(G, "dictofdicts")
         assert len(G_dd) == 10
-        assert _count_edges_dictofdicts(G_dd) == 26
+        assert _count_edges_dictofdicts(G_dd) == 26  # each edge listed from both ends
         _assert_zerobased(G_dd.keys())
         assert is_planar(G_dd)
 
@@ -217,7 +221,7 @@ class TestPGraphDictOfDictsConverters:
         G.embed_drawplanar()
         G_dd = planarity.convert_from_pgraph(G, "dictofdicts")
         assert len(G_dd) == 10
-        assert _count_edges_dictofdicts(G_dd) == 26
+        assert _count_edges_dictofdicts(G_dd) == 26  # each edge listed from both ends
         _assert_zerobased(k for k in G_dd.keys() if k != "drawplanar_vertex_info")
 
         first_vertex = petersen_minus_2[0][0]
