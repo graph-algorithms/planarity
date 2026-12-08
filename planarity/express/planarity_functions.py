@@ -400,9 +400,7 @@ def convert_from_pgraph(pgraph, to_type):
 
     workflow_status = pgraph.embedding_workflow_status()
     if workflow_status not in (planarity.OK, planarity.NONEMBEDDABLE):
-        raise RuntimeError(
-            "Unable to convert because PGraph is in an error state."
-        )
+        raise RuntimeError("Unable to convert because PGraph is in an error state.")
 
     conversion_type_candidates = (
         "networkx",
