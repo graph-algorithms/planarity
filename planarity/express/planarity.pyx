@@ -571,6 +571,83 @@ cdef class PGraph:
 
         return edges
 
+    def embedding_workflow_status(self) -> int:
+        """Returns the status of the PGraph's embedding workflow.
+
+        Returns:
+            The status of the embedding workflow: ``cplanarity.OK`` if the
+            most recent embedding operation succeeded, or
+            ``cplanarity.NONEMBEDDABLE`` if the graph was found to be
+            non-planar by an embedding operation. The value is not meaningful
+            until after an embedding operation has been performed; use
+            :py:meth:`~planarity.express.planarity.PGraph.embed_flags` to
+            determine which embedding operation, if any, has been performed.
+        """
+        return self._embedding_workflow_status
+
+    def embed_flags(self) -> int:
+        """Returns the embedFlags of the underlying C-layer graph.
+
+        Returns:
+            The embedFlags of the C-layer graphP: nonzero once an embedding
+            operation has been performed, e.g. ``EMBEDFLAGS_PLANAR`` after
+            :py:meth:`~planarity.express.planarity.PGraph.embed_planar` or
+            ``EMBEDFLAGS_DRAWPLANAR`` after
+            :py:meth:`~planarity.express.planarity.PGraph.embed_drawplanar`.
+
+        Raises:
+            RuntimeError: if C-layer graph datastructure is uninitialized.
+        """
+        if not self.is_graph_initialized():
+            raise RuntimeError(
+                "planarity: Unable to fetch embed flags of an uninitialized "
+                "graph."
+            )
+
+        return cplanarity.gp_GetEmbedFlags(self.theGraph)
+
+    def adjacency_lists(self) -> dict[typing.Any, list[typing.Any]]:
+        """Returns the graph's adjacency lists (with original node labels).
+
+        The adjacency list of each vertex is given in the graph's stored
+        adjacency order; after a successful
+        :py:meth:`~planarity.express.planarity.PGraph.embed_planar` or
+        :py:meth:`~planarity.express.planarity.PGraph.embed_drawplanar`,
+        that order is the circular order of the combinatorial planar
+        embedding.
+
+        Returns:
+            A dictionary mapping each vertex, by original label, to the list
+            of its neighbors, by original label, in stored adjacency order.
+            Each undirected edge appears in the lists of both its endpoints.
+
+        Raises:
+            RuntimeError: if C-layer graph datastructure is uninitialized.
+        """
+        if not self.is_graph_initialized():
+            raise RuntimeError(
+                "planarity: Unable to fetch adjacency lists of an "
+                "uninitialized graph."
+            )
+
+        adjacency = {}
+        r = self.reverse_nodemap
+        vertex_lower_bound = cplanarity.gp_LowerBoundVertices(self.theGraph)
+        vertex_upper_bound = cplanarity.gp_UpperBoundVertices(self.theGraph)
+
+        # NOTE: This range() intentionally excludes the vertex_upper_bound
+        for v in range(vertex_lower_bound, vertex_upper_bound):
+            neighbors = []
+            e = cplanarity.gp_GetFirstEdge(self.theGraph, v)
+            while cplanarity.gp_IsEdge(self.theGraph, e):
+                nbr = cplanarity.gp_GetNeighbor(self.theGraph, e)
+                if nbr != cplanarity.NIL:
+                    neighbors.append(r[nbr])
+                e = cplanarity.gp_GetNextEdge(self.theGraph, e)
+            adjacency[r[v]] = neighbors
+
+        return adjacency
+
     def ascii(self, str outfileName=None) -> str | None:
         """[DEPRECATED] Produces an ASCII rendition of the graph, if it is planar.
 
