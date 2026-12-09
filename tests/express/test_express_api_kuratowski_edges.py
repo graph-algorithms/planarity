@@ -1,11 +1,12 @@
+import pytest
 import planarity
 
 
 class TestKuratowskiEdges:
-    @classmethod
-    def setup_class(self):
+    @pytest.fixture
+    def k5_edgelist(self):
         # fmt: off
-        self.k5_edgelist = [
+        return [
             (0, 1), (0, 2), (0, 3), (0, 4),
             (1, 2), (1, 3), (1, 4),
             (2, 3), (2, 4),
@@ -13,22 +14,20 @@ class TestKuratowskiEdges:
         ]
         # fmt: on
 
-    def test_kuratowski_k5(self):
-        P = planarity.PGraph(self.k5_edgelist)
-        edges = P.kuratowski_edges()
+    @pytest.fixture(params=["function", "method"])
+    def kuratowski_edges(self, request):
+        if request.param == "function":
+            return planarity.kuratowski_edges
+        return lambda graph: planarity.PGraph(graph).kuratowski_edges()
+
+    def test_kuratowski_k5(self, kuratowski_edges, k5_edgelist):
+        edges = kuratowski_edges(k5_edgelist)
         assert frozenset(frozenset(x) for x in edges) == frozenset(
-            frozenset(x) for x in self.k5_edgelist
+            frozenset(x) for x in k5_edgelist
         )
 
-    def test_kuratowski_k5_function(self):
-        edges = planarity.kuratowski_edges(self.k5_edgelist)
-        assert frozenset(frozenset(x) for x in edges) == frozenset(
-            frozenset(x) for x in self.k5_edgelist
-        )
-
-    def test_no_kuratowski_k5m(self):
-        edges = self.k5_edgelist[:]
-        edges.remove((0, 1))
-        P = planarity.PGraph(edges)
-        edges = P.kuratowski_edges()
+    def test_no_kuratowski_with_k5_minus_edge(self, kuratowski_edges, k5_edgelist):
+        k5_minus_edge = k5_edgelist
+        k5_minus_edge.remove((0, 1))
+        edges = kuratowski_edges(k5_minus_edge)
         assert frozenset(edges) == frozenset()
