@@ -1,6 +1,5 @@
 from .express.planarity import PGraph
 from .express.planarity_functions import *
-from .express.planarity_networkx import *
 
 # Surfaced from planarityc/graphLib/lowLevelUtils/apiutils.h
 from .full.graphLib import (

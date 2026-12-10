@@ -133,9 +133,18 @@ cdef class PGraph:
             edges = graph
 
         n = len(nodes)
+
+        if n == 0:
+            self.nodemap = dict()
+            self.reverse_nodemap = dict()
+            return
+
         status = cplanarity.gp_EnsureVertexCapacity(self.theGraph, n)
         if status != cplanarity.OK:
-            raise RuntimeError("planarity: Failed to initialize graph")
+            raise RuntimeError(
+                "planarity: Failed to initialize datastructures to represent "
+                f"a graph of order {n}"
+            )
 
         vertex_lower_bound = cplanarity.gp_LowerBoundVertices(self.theGraph)
         vertex_upper_bound = cplanarity.gp_UpperBoundVertices(self.theGraph)
@@ -181,6 +190,20 @@ cdef class PGraph:
             else:
                 # TODO: Might need to update this in the future with multigraphs
                 warnings.warn(f"planarity: Ignoring parallel edge {u}-{v}")
+
+    def __str__(self):
+        repr_str = "PGraph "
+        order = 0
+        if not self.is_graph_initialized():
+            repr_str += "is not initialized; "
+            edges = []
+            mapping = {}
+        else:
+            order = len(self.nodes())
+            edges = self.edges()
+            mapping = self.mapping()
+
+        return repr_str + f"has {order=} and {edges=} with {mapping=}"
 
     def __dealloc__(self):
         if self.theGraph != NULL:

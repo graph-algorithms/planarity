@@ -13,6 +13,7 @@ __all__ = [
     "draw",
     "is_planar",
     "kuratowski_edges",
+    "kuratowski_subgraph",
     "mapping",
     "networkx_graph",
     "pgraph_graph",
@@ -78,6 +79,54 @@ def kuratowski_edges(graph):
             the one indicated by ``EMBEDFLAGS_PLANAR``.
     """
     return planarity.PGraph(graph).kuratowski_edges()
+
+
+def kuratowski_subgraph(graph, output_type: str = "networkx"):
+    """Returns a minimal non-planar subgraph of the graph.
+
+    Constructs a :py:class:`~planarity.express.planarity.PGraph` using
+    :py:func:`~planarity.express.planarity_functions.convert_to_pgraph` and
+    calls its :py:meth:`~planarity.express.planarity.PGraph.kuratowski_edges`
+    method, then converts the edge-list to the desired ``output_type`` via
+    a second :py:class:`~planarity.express.planarity.PGraph` (i.e.,
+    apply :py:func:`~planarity.express.planarity_functions.convert_to_pgraph`
+    and :py:func:`~planarity.express.planarity_functions.convert_from_pgraph` to
+    the target ``output_type``). Defaults to returning a
+    :external+networkx:py:class:`networkx.Graph`.
+
+    Args:
+        graph: A graph specified in a format that may be converted to a
+            :py:class:`~planarity.express.planarity.PGraph`.
+        output_type: the target graph format; see
+            :py:func:`~planarity.express.planarity_functions.convert_from_pgraph`
+            for allowed types.
+
+    Returns:
+        A graph representation of the desired ``output_type`` containing a
+        minimal non-planar subgraph of the input graph (might be the empty graph).
+
+    Raises:
+        RuntimeError: if the graph couldn't be converted to a
+            :py:class:`~planarity.express.planarity.PGraph`.
+        RuntimeError: if an error was encountered by C-layer methods such
+            as ``gp_Embed()``.
+        ImportError: On failure to import ``NetworkX`` when ``output_type`` is
+            ``'networkx'``.
+        ValueError: if ``output_type`` is not one of the supported graph
+            representations.
+        ValueError: if the ``pgraph`` holds a ``DrawPlanar`` drawing and a
+            vertex label collides with one of the reserved keys
+            ``'drawplanar_vertex_info'`` or ``'drawplanar_edge_info'``.
+    """
+    if isinstance(graph, planarity.PGraph):
+        pgraph = graph
+    else:
+        pgraph = convert_to_pgraph(graph)
+
+    edges = pgraph.kuratowski_edges()
+    kuratowski_pgraph = convert_to_pgraph(edges)
+
+    return convert_from_pgraph(pgraph=kuratowski_pgraph, to_type=output_type)
 
 
 def ascii(graph, outfileName=None) -> str | None:
@@ -337,6 +386,68 @@ def convert_to_pgraph(graph):
     return planarity.PGraph(graph)
 
 
+def _import_networkx():
+    """Import NetworkX or raise an informative ImportError."""
+    try:
+        import networkx as nx  # pylint: disable=import-outside-toplevel
+    except ImportError as networkx_import_error:
+        raise ImportError(
+            "NetworkX required to convert to a networkx.Graph"
+        ) from networkx_import_error
+
+    return nx
+
+
+def _conversion_type_candidates():
+    """Itemizes the conversion type candidates and relevant functions."""
+    return {
+        "networkx": {
+            "default": None,
+            "converter": _convert_from_pgraph_to_networkx,
+        },
+        "edgelist": {
+            "default": list,
+            "converter": lambda *args: None,
+        },
+        "dictofdicts": {
+            "default": dict,
+            "converter": _convert_pgraph_to_dictofdicts,
+        },
+        "dictofsets": {
+            "default": dict,
+            "converter": _convert_pgraph_to_dictofsets,
+        },
+        "dictoflists": {
+            "default": dict,
+            "converter": _convert_pgraph_to_dictoflists,
+        },
+    }
+
+
+def _empty_graph(to_type):
+    """For a valid ``to_type``, return an empty graph of that type."""
+    empty_graphs = _conversion_type_candidates()
+
+    if to_type == "networkx":
+        nx = _import_networkx()
+        empty_graphs["networkx"]["default"] = nx.Graph
+
+    return empty_graphs[to_type]["default"]()
+
+
+def _has_embedding(pgraph):
+    if not isinstance(pgraph, planarity.PGraph):
+        raise ValueError("Input graph is not a PGraph.")
+
+    if not pgraph.is_graph_initialized():
+        raise RuntimeError("PGraph is not initialized.")
+
+    return pgraph.embedding_workflow_status() == planarity.OK and (
+        pgraph.embed_flags()
+        in (planarity.EMBEDFLAGS_PLANAR, planarity.EMBEDFLAGS_DRAWPLANAR)
+    )
+
+
 def convert_from_pgraph(pgraph, to_type):
     """Builds a graph representation of ``to_type`` from a
     :py:class:`~planarity.express.planarity.PGraph`.
@@ -358,11 +469,10 @@ def convert_from_pgraph(pgraph, to_type):
         pgraph: A :py:class:`~planarity.express.planarity.PGraph` to convert.
         to_type (str): The graph representation to build. One of:
 
-            * ``'networkx'`` - A
-                :external+networkx:py:class:`networkx.Graph`, or a
-                :external+networkx:py:class:`networkx.PlanarEmbedding` if the
-                ``pgraph`` holds a planar embedding; requires ``NetworkX`` to
-                be importable.
+            * ``'networkx'`` - A :external+networkx:py:class:`networkx.Graph`,
+                or a :external+networkx:py:class:`networkx.PlanarEmbedding` if
+                the ``pgraph`` holds a planar embedding; requires ``NetworkX``
+                to be importable.
             * ``'edgelist'`` - A list of ``(u, v)`` edge tuples. Note that
                 this representation cannot preserve isolated vertices.
             * ``'dictofdicts'`` - A dictionary mapping each vertex to a
@@ -398,86 +508,33 @@ def convert_from_pgraph(pgraph, to_type):
     if not isinstance(pgraph, planarity.PGraph):
         raise ValueError("Input graph is not a PGraph.")
 
+    if to_type not in (valid_to_types := _conversion_type_candidates()):
+        raise ValueError(
+            "When converting from PGraph, the to_type must be one of "
+            f"{', '.join(repr(t) for t in valid_to_types)}, "
+            f"not '{to_type}'"
+        )
+
+    if not pgraph.is_graph_initialized():
+        return _empty_graph(to_type)
+
     workflow_status = pgraph.embedding_workflow_status()
     if workflow_status not in (planarity.OK, planarity.NONEMBEDDABLE):
         raise RuntimeError("Unable to convert because PGraph is in an error state.")
 
-    conversion_type_candidates = (
-        "networkx",
-        "edgelist",
-        "dictofdicts",
-        "dictofsets",
-        "dictoflists",
-    )
-    if to_type not in conversion_type_candidates:
-        raise ValueError(
-            "to_type must be one of "
-            f"{', '.join(repr(t) for t in conversion_type_candidates)}, "
-            f"not '{to_type}'"
-        )
-
-    if to_type == "networkx":
-        try:
-            import networkx as nx  # pylint: disable=import-outside-toplevel
-        except ImportError as networkx_import_error:
-            raise ImportError(
-                "NetworkX required to convert to a networkx.Graph"
-            ) from networkx_import_error
-        return _convert_from_pgraph_to_networkx(pgraph, nx)
-
     if to_type == "edgelist":
         return pgraph.edges(include_drawplanar_edge_info=False)
 
-    embed_flags = pgraph.embed_flags()
-    has_embedding = (
-        pgraph.embedding_workflow_status() == planarity.OK
-        and embed_flags
-        in (planarity.EMBEDFLAGS_PLANAR, planarity.EMBEDFLAGS_DRAWPLANAR)
-    )
-
-    if has_embedding:
-        adjacency = pgraph.adjacency_lists()
-
-        if to_type == "dictofsets":
-            return {node: set(neighbors) for node, neighbors in adjacency.items()}
-
-        if to_type == "dictoflists":
-            return {node: list(neighbors) for node, neighbors in adjacency.items()}
-
-        return _embedded_pgraph_to_dictofdicts(pgraph, adjacency, embed_flags)
-
-    nodes = pgraph.nodes()
-    edges = pgraph.edges()
-
-    if to_type == "dictofdicts":
-        graph = {node: {} for node in nodes}
-        for u, v in edges:
-            graph[u][v] = {}
-            graph[v][u] = {}
-        return graph
-
-    if to_type == "dictofsets":
-        graph = {node: set() for node in nodes}
-        for u, v in edges:
-            graph[u].add(v)
-            graph[v].add(u)
-        return graph
-
-    graph = {node: [] for node in nodes}
-    for u, v in edges:
-        graph[u].append(v)
-        graph[v].append(u)
-    return graph
+    return _conversion_type_candidates()[to_type]["converter"](pgraph)
 
 
-def _convert_from_pgraph_to_networkx(pgraph, nx):
+def _convert_from_pgraph_to_networkx(pgraph):
     """Builds a NetworkX graph from a
     :py:class:`~planarity.express.planarity.PGraph`, preserving a planar
     embedding or ``DrawPlanar`` drawing when the ``pgraph`` holds one.
 
     Args:
         pgraph: A :py:class:`~planarity.express.planarity.PGraph` to convert.
-        nx: The imported ``networkx`` module.
 
     Returns:
         A :external+networkx:py:class:`networkx.PlanarEmbedding` if the
@@ -485,11 +542,18 @@ def _convert_from_pgraph_to_networkx(pgraph, nx):
         ``drawplanar_vertex_info`` node metadata and
         ``drawplanar_edge_info`` edge metadata in the drawing case), and a
         :external+networkx:py:class:`networkx.Graph` otherwise.
+
+    Raises:
+        ImportError: On failure to import ``NetworkX``.
     """
-    embed_flags = pgraph.embed_flags()
+    nx = _import_networkx()
+
+    if not pgraph.is_graph_initialized():
+        return nx.Graph()
+
     has_embedding = (
         pgraph.embedding_workflow_status() == planarity.OK
-        and embed_flags
+        and pgraph.embed_flags()
         in (planarity.EMBEDFLAGS_PLANAR, planarity.EMBEDFLAGS_DRAWPLANAR)
     )
 
@@ -497,9 +561,10 @@ def _convert_from_pgraph_to_networkx(pgraph, nx):
         graph = nx.Graph()
         graph.add_nodes_from(pgraph.nodes())
         graph.add_edges_from(pgraph.edges())
+
         return graph
 
-    has_drawing = embed_flags == planarity.EMBEDFLAGS_DRAWPLANAR
+    has_drawing = pgraph.embed_flags() == planarity.EMBEDFLAGS_DRAWPLANAR
     adjacency = pgraph.adjacency_lists()
 
     embedding = nx.PlanarEmbedding()
@@ -522,7 +587,19 @@ def _convert_from_pgraph_to_networkx(pgraph, nx):
     return embedding
 
 
-def _embedded_pgraph_to_dictofdicts(pgraph, adjacency, embed_flags):
+def _convert_pgraph_to_dictofdicts(pgraph):
+    if _has_embedding(pgraph):
+        return _embedded_pgraph_to_dictofdicts(pgraph)
+
+    graph = {node: {} for node in pgraph.nodes()}
+    for u, v in pgraph.edges():
+        graph[u][v] = {}
+        graph[v][u] = {}
+
+    return graph
+
+
+def _embedded_pgraph_to_dictofdicts(pgraph):
     """Builds a dictofdicts from a :py:class:`~planarity.express.planarity.PGraph`
     that holds a planar embedding, listing each vertex's neighbors in
     embedding order and, for a ``DrawPlanar`` drawing, adding the reserved
@@ -531,10 +608,6 @@ def _embedded_pgraph_to_dictofdicts(pgraph, adjacency, embed_flags):
     Args:
         pgraph: A :py:class:`~planarity.express.planarity.PGraph` holding a
             planar embedding.
-        adjacency: The result of the ``pgraph``'s
-            :py:meth:`~planarity.express.planarity.PGraph.adjacency_lists`.
-        embed_flags: The result of the ``pgraph``'s
-            :py:meth:`~planarity.express.planarity.PGraph.embed_flags`.
 
     Returns:
         A dictionary mapping each vertex to a dictionary of its neighbors in
@@ -546,8 +619,12 @@ def _embedded_pgraph_to_dictofdicts(pgraph, adjacency, embed_flags):
             vertex label collides with one of the reserved keys
             ``'drawplanar_vertex_info'`` or ``'drawplanar_edge_info'``.
     """
-    has_drawing = embed_flags == planarity.EMBEDFLAGS_DRAWPLANAR
+    has_drawing = pgraph.embed_flags() == planarity.EMBEDFLAGS_DRAWPLANAR
 
+    adjacency = pgraph.adjacency_lists()
+
+    vertex_infos = {}
+    edge_infos = {}
     if has_drawing:
         for reserved_key in (
             "drawplanar_vertex_info",
@@ -574,9 +651,41 @@ def _embedded_pgraph_to_dictofdicts(pgraph, adjacency, embed_flags):
             if has_drawing:
                 edge_data["drawplanar_edge_info"] = edge_infos.get((node, neighbor), {})
             inner[neighbor] = edge_data
+
         if has_drawing:
             inner["drawplanar_vertex_info"] = vertex_infos.get(node, {})
+
         graph[node] = inner
+
+    return graph
+
+
+def _convert_pgraph_to_dictofsets(pgraph):
+    if _has_embedding(pgraph):
+        return {
+            node: set(neighbors) for node, neighbors in pgraph.adjacency_lists().items()
+        }
+
+    graph = {node: set() for node in pgraph.nodes()}
+    for u, v in pgraph.edges():
+        graph[u].add(v)
+        graph[v].add(u)
+
+    return graph
+
+
+def _convert_pgraph_to_dictoflists(pgraph):
+    if _has_embedding(pgraph):
+        return {
+            node: list(neighbors)
+            for node, neighbors in pgraph.adjacency_lists().items()
+        }
+
+    graph = {node: [] for node in pgraph.nodes()}
+    for u, v in pgraph.edges():
+        graph[u].append(v)
+        graph[v].append(u)
+
     return graph
 
 
@@ -627,7 +736,7 @@ def networkx_graph(pgraph):
 
     Raises:
         ImportError: On failure to import ``NetworkX``.
-    """  # noqa: E501
+    """  # noqa: E501 pylint: disable=line-too-long
     warnings.warn(
         "The Express API's networkx_graph() function is deprecated; please "
         "call convert_from_pgraph() with to_type='networkx' instead. Please "
@@ -636,12 +745,7 @@ def networkx_graph(pgraph):
         category=DeprecationWarning,
         stacklevel=2,
     )
-    try:
-        import networkx as nx  # pylint: disable=import-outside-toplevel
-    except ImportError as networkx_import_error:
-        raise ImportError(
-            "NetworkX required to convert to a networkx.Graph"
-        ) from networkx_import_error
+    nx = _import_networkx()
     graph = nx.Graph()
     graph.add_nodes_from(pgraph.nodes(include_drawplanar_vertex_info=True))
     graph.add_edges_from(pgraph.edges(include_drawplanar_edge_info=True))
