@@ -45,6 +45,88 @@ class TestKuratowskiSubgraph:
         # fmt: on
 
     @pytest.fixture
+    def petersen_kuratowski_subgraph_networkx(
+        self, petersen_kuratowski_subgraph_edgelist
+    ):
+        """The Kuratowski subgraph of the Petersen graph as a networkx.Graph.
+
+        Constructs a networkx.Graph from the Petersen Kuratowski subgraph
+        edgelist fixture.
+        """
+        if TEST_ENV_HAS_NETWORKX and nx:
+            return nx.Graph(petersen_kuratowski_subgraph_edgelist)
+
+        raise RuntimeError(
+            "The petersen_kuratowski_subgraph_networkx fixture must not be used "
+            "unless NetworkX is available."
+        )
+
+    @pytest.fixture
+    def petersen_kuratowski_subgraph_edgelist(self):
+        """The Kuratowski subgraph of the Petersen graph as edgelist."""
+        # fmt: off
+        return [
+            (1, 2), (1, 6),
+            (2, 3), (2, 7),
+            (3, 4), (3, 8),
+            (4, 9),
+            (5, 7), (5, 8),
+            (6, 8), (6, 9),
+            (7, 9)
+        ]
+        # fmt: on
+
+    @pytest.fixture
+    def petersen_kuratowski_subgraph_dictofdicts(self):
+        """The Kuratowski subgraph of the Petersen graph as dictofdicts."""
+        return {
+            1: {2: {}, 6: {}},
+            2: {1: {}, 3: {}, 7: {}},
+            3: {2: {}, 4: {}, 8: {}},
+            4: {3: {}, 9: {}},
+            5: {7: {}, 8: {}},
+            6: {1: {}, 8: {}, 9: {}},
+            7: {2: {}, 5: {}, 9: {}},
+            8: {3: {}, 5: {}, 6: {}},
+            9: {4: {}, 6: {}, 7: {}},
+        }
+
+    @pytest.fixture
+    def petersen_kuratowski_subgraph_dictofsets(self):
+        """The Kuratowski subgraph of the Petersen graph as dictofsets."""
+        return {
+            1: {2, 6},
+            2: {1, 3, 7},
+            3: {8, 2, 4},
+            4: {9, 3},
+            5: {8, 7},
+            6: {8, 1, 9},
+            7: {9, 2, 5},
+            8: {3, 5, 6},
+            9: {4, 6, 7},
+        }
+
+    @pytest.fixture
+    def petersen_kuratowski_subgraph_dictoflists(self):
+        """The Kuratowski subgraph of the Petersen graph as dictoflists."""
+        return {
+            1: [2, 6],
+            2: [1, 3, 7],
+            3: [2, 4, 8],
+            4: [3, 9],
+            5: [7, 8],
+            6: [1, 8, 9],
+            7: [2, 5, 9],
+            8: [3, 5, 6],
+            9: [4, 6, 7],
+        }
+
+    @pytest.fixture
+    def expected_petersen_kuratowski_subgraph(self, request, output_type):
+        """Determines which fixture to use based on the output_type."""
+        return request.getfixturevalue(f"petersen_kuratowski_subgraph_{output_type}")
+
+    @pytest.fixture
     def petersen_minus_2_edgelist(self, petersen_edgelist):
         """Edge list version of the Petersen graph minus edges (1, 2) and (3, 4).
 
@@ -89,14 +171,21 @@ class TestKuratowskiSubgraph:
             "dictoflists",
         ],
     )
-    def test_petersen_kuratowski_subgraph(self, petersen_edgelist, output_type):
+    def test_petersen_kuratowski_subgraph(
+        self,
+        petersen_edgelist,
+        output_type,
+        assert_graphs_are_equal,
+        expected_petersen_kuratowski_subgraph,
+    ):
         """Ensure expected Kuratowski subgraph is produced for this Petersen graph."""
         petersen_kuratowski_subgraph = planarity.kuratowski_subgraph(
             petersen_edgelist, output_type=output_type
         )
-        # Use pytest -s to view print statements
-        print(f"[TEST DEBUG] {petersen_kuratowski_subgraph=}")
-        # TODO: create fixtures for each supported to_type expected petersen KS
+
+        assert_graphs_are_equal(
+            petersen_kuratowski_subgraph, expected_petersen_kuratowski_subgraph
+        )
 
     @pytest.mark.parametrize(
         "output_type",
