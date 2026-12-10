@@ -14,11 +14,13 @@ class TestKuratowskiSubgraph:
     @pytest.fixture
     def assert_graphs_are_equal(self):
         """Tests equality of graph formats"""
+
         def _assert_graphs_are_equal(a, b):
             if nx and isinstance(a, nx.Graph) and isinstance(b, nx.Graph):
                 assert nx.utils.graphs_equal(a, b)
             else:
                 assert a == b
+
         return _assert_graphs_are_equal
 
     @pytest.fixture
@@ -78,20 +80,19 @@ class TestKuratowskiSubgraph:
             pytest.param(
                 "networkx",
                 marks=pytest.mark.skipif(
-                    not TEST_ENV_HAS_NETWORKX,
-                    reason="networkx is not installed."
-                )
+                    not TEST_ENV_HAS_NETWORKX, reason="networkx is not installed."
+                ),
             ),
             "edgelist",
             "dictofdicts",
             "dictofsets",
             "dictoflists",
-    ])
+        ],
+    )
     def test_petersen_kuratowski_subgraph(self, petersen_edgelist, output_type):
         """Ensure expected Kuratowski subgraph is produced for this Petersen graph."""
         petersen_kuratowski_subgraph = planarity.kuratowski_subgraph(
-            petersen_edgelist,
-            output_type=output_type
+            petersen_edgelist, output_type=output_type
         )
         # Use pytest -s to view print statements
         print(f"[TEST DEBUG] {petersen_kuratowski_subgraph=}")
@@ -103,29 +104,28 @@ class TestKuratowskiSubgraph:
             pytest.param(
                 "networkx",
                 marks=pytest.mark.skipif(
-                    not TEST_ENV_HAS_NETWORKX,
-                    reason="networkx is not installed."
-                )
+                    not TEST_ENV_HAS_NETWORKX, reason="networkx is not installed."
+                ),
             ),
             "edgelist",
             "dictofdicts",
             "dictofsets",
             "dictoflists",
-    ])
+        ],
+    )
     def test_no_kuratowski_subgraph_with_k5_minus_edge(
         self,
         petersen_minus_2_edgelist,
         convert_from_pgraph_to_type_defaults,
         output_type,
-        assert_graphs_are_equal
+        assert_graphs_are_equal,
     ):
         """Ensure the Kuratowski subgraph of a planar graphs is empty."""
         petersen_minus_2_edges_kuratowski_subgraph = planarity.kuratowski_subgraph(
-            petersen_minus_2_edgelist,
-            output_type=output_type
+            petersen_minus_2_edgelist, output_type=output_type
         )
 
         assert_graphs_are_equal(
             petersen_minus_2_edges_kuratowski_subgraph,
-            convert_from_pgraph_to_type_defaults.get(output_type)
+            convert_from_pgraph_to_type_defaults.get(output_type),
         )

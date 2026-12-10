@@ -21,9 +21,7 @@ print("Petersen Graph edgelist:\n")
 print(planarity.PGraph(PETERSEN))
 print("=" * 50)
 
-print(
-    "Printing Kuratowski subgraph of Petersen graph with default output type:\n"
-)
+print("Printing Kuratowski subgraph of Petersen graph with default output type:\n")
 petersen_kuratowski_subgraph_default = planarity.kuratowski_subgraph(PETERSEN)
 print(petersen_kuratowski_subgraph_default)
 print("=" * 25)
