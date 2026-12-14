@@ -202,7 +202,8 @@ cdef extern from "../c/graphLib/io/g6-read-iterator.h":
     int g6_NewReader(G6ReadIteratorP *pG6ReadIterator, graphP theGraph)
 
     int g6_InitReaderWithString(G6ReadIteratorP theG6ReadIterator, char *inputString)
-    int g6_InitReaderWithFileName(G6ReadIteratorP theG6ReadIterator, const char *infileName)
+    int g6_InitReaderWithFileName(G6ReadIteratorP theG6ReadIterator,
+                                  const char *infileName)
 
     int g6_ReadGraph(G6ReadIteratorP theG6ReadIterator)
 

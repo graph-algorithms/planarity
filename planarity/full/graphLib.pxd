@@ -159,7 +159,8 @@ cdef int gp_WriteToString(graphP theGraph, char **pOutputStr, int writeMode)
 cdef int g6_NewReader(G6ReadIteratorP *pG6ReadIterator, graphP theGraph)
 
 cdef int g6_InitReaderWithString(G6ReadIteratorP theG6ReadIterator, char *inputString)
-cdef int g6_InitReaderWithFileName(G6ReadIteratorP theG6ReadIterator, const char *infileName)
+cdef int g6_InitReaderWithFileName(G6ReadIteratorP theG6ReadIterator,
+                                   const char *infileName)
 
 cdef int g6_ReadGraph(G6ReadIteratorP theG6ReadIterator)
 
