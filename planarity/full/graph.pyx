@@ -1970,7 +1970,7 @@ cdef class Graph:
                 fails.
         """
         cdef bytes encoded
-        cdef const char *encodedInputString
+        cdef char *encodedInputString
 
         if '\0' in inputStr:
             raise ValueError(
@@ -2753,7 +2753,7 @@ cdef class Graph:
                 fails.
         """
         cdef bytes encoded
-        cdef const char *encodedFileName
+        cdef char *encodedFileName
 
         if '\0' in theFileName:
             raise ValueError(

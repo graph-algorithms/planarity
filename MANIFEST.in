@@ -19,8 +19,8 @@ include planarity/full/graphLib.pyx
 include planarity/full/graph.pyx
 include planarity/full/g6IterationUtils.pyx
 
-recursive-include examples *.py *.gz
-recursive-include doc *.py *.rst Makefile *.html *.txt
+recursive-include examples *.py
+recursive-include doc *.py *.rst Makefile
 
 global-exclude *~
 global-exclude *.pyc

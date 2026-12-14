@@ -47,7 +47,7 @@ cdef extern from "../c/graphLib/graphDFSUtils.h":
 
 cdef extern from "../c/graphLib/io/graphIO.h":
     int gp_Read(graphP theGraph, const char *fileName)
-    int gp_Write(graphP theGraph, char *FileName, int Mode)
+    int gp_Write(graphP theGraph, const char *FileName, int Mode)
 
     int WRITE_ADJLIST, WRITE_ADJMATRIX, WRITE_DEBUGINFO, WRITE_G6, WRITE_GRAPHML
 

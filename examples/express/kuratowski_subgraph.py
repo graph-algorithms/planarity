@@ -30,7 +30,7 @@ print("Printing Kuratowski subgraph of Petersen graph as networkx.Graph:\n")
 petersen_kuratowski_subgraph_networkx = planarity.kuratowski_subgraph(
     PETERSEN, output_type="networkx"
 )
-print(petersen_kuratowski_subgraph_networkx)
+print(f"{petersen_kuratowski_subgraph_networkx.edges()=}")
 print("=" * 25)
 
 print("Printing Kuratowski subgraph of Petersen graph as edgelist:\n")

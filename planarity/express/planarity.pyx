@@ -598,7 +598,7 @@ cdef class PGraph:
         """Returns the status of the PGraph's embedding workflow.
 
         Returns:
-            The status of the embedding workflow: ``cplanarity.OK`` if the
+            The status of the embedding workflow - ``cplanarity.OK`` if the
             most recent embedding operation succeeded, or
             ``cplanarity.NONEMBEDDABLE`` if the graph was found to be
             non-planar by an embedding operation. The value is not meaningful
@@ -612,7 +612,7 @@ cdef class PGraph:
         """Returns the embedFlags of the underlying C-layer graph.
 
         Returns:
-            The embedFlags of the C-layer graphP: nonzero once an embedding
+            The embedFlags of the C-layer ``graphP`` - nonzero once an embedding
             operation has been performed, e.g. ``EMBEDFLAGS_PLANAR`` after
             :py:meth:`~planarity.express.planarity.PGraph.embed_planar` or
             ``EMBEDFLAGS_DRAWPLANAR`` after
@@ -871,7 +871,7 @@ cdef class PGraph:
         # that docstring into this hash-led comment.
         cdef int status
         cdef bytes bpath
-        cdef const char *encodedOutputFileName
+        cdef char *encodedOutputFileName
         cdef char *renditionString = NULL
 
         self.embed_drawplanar()
