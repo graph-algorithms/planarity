@@ -871,7 +871,7 @@ cdef class PGraph:
         # that docstring into this hash-led comment.
         cdef int status
         cdef bytes bpath
-        cdef const char *encodedOutputFileName
+        cdef char *encodedOutputFileName
         cdef char *renditionString = NULL
 
         self.embed_drawplanar()

@@ -77,7 +77,7 @@ cdef class G6ReadIterator:
                 fails.
         """
         cdef bytes inputStringBytes
-        cdef const char *encodedInputString
+        cdef char *encodedInputString
 
         if '\0' in inputString:
             raise ValueError(
@@ -307,7 +307,7 @@ cdef class G6WriteIterator:
                 fails.
         """
         cdef bytes encoded
-        cdef const char *encodedOutputFileName
+        cdef char *encodedOutputFileName
 
         if '\0' in outfileName:
             raise ValueError(

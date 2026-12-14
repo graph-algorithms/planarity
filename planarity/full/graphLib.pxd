@@ -148,10 +148,10 @@ cdef int gp_UpperBoundEdgeStorage(graphP theGraph)
 
 
 # Surfaced from planarity/c/graphLib/io/graphIO.h
-cdef int gp_Read(graphP theGraph, char *fileName)
+cdef int gp_Read(graphP theGraph, const char *fileName)
 cdef int gp_ReadFromString(graphP theGraph, char *inputStr)
 
-cdef int gp_Write(graphP theGraph, char *fileName, int writeMode)
+cdef int gp_Write(graphP theGraph, const char *fileName, int writeMode)
 cdef int gp_WriteToString(graphP theGraph, char **pOutputStr, int writeMode)
 
 
@@ -159,7 +159,7 @@ cdef int gp_WriteToString(graphP theGraph, char **pOutputStr, int writeMode)
 cdef int g6_NewReader(G6ReadIteratorP *pG6ReadIterator, graphP theGraph)
 
 cdef int g6_InitReaderWithString(G6ReadIteratorP theG6ReadIterator, char *inputString)
-cdef int g6_InitReaderWithFileName(G6ReadIteratorP theG6ReadIterator, char *infileName)
+cdef int g6_InitReaderWithFileName(G6ReadIteratorP theG6ReadIterator, const char *infileName)
 
 cdef int g6_ReadGraph(G6ReadIteratorP theG6ReadIterator)
 
