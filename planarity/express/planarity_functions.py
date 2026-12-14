@@ -456,7 +456,7 @@ def convert_from_pgraph(pgraph, to_type):
     or :py:meth:`~planarity.express.planarity.PGraph.embed_drawplanar` method
     has been called and the graph is planar, the conversion preserves the
     combinatorial planar embedding: the ``'networkx'`` conversion returns a
-    :external+networkx:py:class:`networkx.PlanarEmbedding`, and the
+    :external+networkx:py:class:`networkx.algorithms.planarity.PlanarEmbedding`, and the
     ``'dictoflists'``, ``'dictofsets'``, and ``'dictofdicts'`` conversions
     list each vertex's neighbors in embedding order. If
     :py:meth:`~planarity.express.planarity.PGraph.embed_drawplanar` was
@@ -470,8 +470,9 @@ def convert_from_pgraph(pgraph, to_type):
         to_type (str): The graph representation to build. One of:
 
             * ``'networkx'`` - A :external+networkx:py:class:`networkx.Graph`,
-                or a :external+networkx:py:class:`networkx.PlanarEmbedding` if
-                the ``pgraph`` holds a planar embedding; requires ``NetworkX``
+                or a
+                :external+networkx:py:class:`networkx.algorithms.planarity.PlanarEmbedding`
+                if the ``pgraph`` holds a planar embedding; requires ``NetworkX``
                 to be importable.
             * ``'edgelist'`` - A list of ``(u, v)`` edge tuples. Note that
                 this representation cannot preserve isolated vertices.
@@ -537,10 +538,10 @@ def _convert_from_pgraph_to_networkx(pgraph):
         pgraph: A :py:class:`~planarity.express.planarity.PGraph` to convert.
 
     Returns:
-        A :external+networkx:py:class:`networkx.PlanarEmbedding` if the
-        ``pgraph`` holds a planar embedding or drawing (with
-        ``drawplanar_vertex_info`` node metadata and
-        ``drawplanar_edge_info`` edge metadata in the drawing case), and a
+        A :external+networkx:py:class:`networkx.algorithms.planarity.PlanarEmbedding`
+        if the ``pgraph`` holds a planar embedding or drawing (with
+        ``drawplanar_vertex_info`` node metadata and ``drawplanar_edge_info``
+        edge metadata in the drawing case), and a
         :external+networkx:py:class:`networkx.Graph` otherwise.
 
     Raises:
