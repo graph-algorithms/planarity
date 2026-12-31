@@ -29,6 +29,8 @@ cdef class G6ReadIterator:
     """
 
     cdef graphLib.G6ReadIteratorP _g6ReadIterator
+    # The C-layer reader points into this graph, so it must outlive the reader
+    cdef graph.Graph _graph
 
     def __cinit__(self, curr_graph: graph.Graph):
         """Allocates and wraps a C-layer G6ReadIterator."""
@@ -40,6 +42,7 @@ cdef class G6ReadIterator:
             ) from invalid_graph_error
 
         self._g6ReadIterator = NULL
+        self._graph = curr_graph
 
         if (
                 graphLib.g6_NewReader(
@@ -224,6 +227,8 @@ cdef class G6WriteIterator:
 
     cdef graphLib.G6WriteIteratorP _g6WriteIterator
     cdef char *_outputString
+    # The C-layer writer points into this graph, so it must outlive the writer
+    cdef graph.Graph _graph
 
     def __cinit__(self, graph.Graph graph_to_write):
         """Allocates and wraps a C-layer G6WriteIterator."""
@@ -238,6 +243,7 @@ cdef class G6WriteIterator:
             ) from invalid_graph_error
 
         self._g6WriteIterator = NULL
+        self._graph = graph_to_write
         if (
             graphLib.g6_NewWriter(
                 &self._g6WriteIterator, graph_to_write._theGraph
