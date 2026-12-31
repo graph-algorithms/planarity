@@ -229,6 +229,8 @@ def draw(
             - ``facecolor``
             - ``vertex_facecolor`` and ``vertex_bordercolor``
             - ``vertex_label_facecolor`` and ``vertex_label_bordercolor``
+            - ``vertex_label_text.color``
+            - ``vertex_label_fontconfig``
             - ``edge_linecolor``
             - ``transparent``
 
