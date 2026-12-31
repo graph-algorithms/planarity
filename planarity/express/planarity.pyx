@@ -776,6 +776,25 @@ cdef class PGraph:
                 - ``vertex_label_facecolor`` and ``vertex_label_bordercolor``:
                     Set label rectangle colors (defaults ``'white'`` and
                     ``'black'``).
+                - ``vertex_label_text.color``: Sets the color of the label text
+                    (default ``'black'``). Since the name contains a dot, pass
+                    it by unpacking a dictionary, for example
+                    ``draw(**{'vertex_label_text.color': 'red'})``.
+                - ``vertex_label_fontconfig``: Dictionary that controls the font
+                    of the label text. The keys have the same names and meanings
+                    as the corresponding Matplotlib ``rcParams``; omitted keys
+                    use Matplotlib's defaults. Supported keys are:
+
+                    - ``'font.family'``: ``'serif'``, ``'sans-serif'``, a font
+                        name such as ``'Times New Roman'``, or a list of these.
+                    - ``'font.serif'`` and ``'font.sans-serif'``: Lists of font
+                        names to try, in order, when ``'font.family'`` is
+                        ``'serif'`` or ``'sans-serif'``, respectively.
+                    - ``'font.size'``: Point size, such as ``18``.
+                    - ``'font.weight'``: Thickness, such as ``'bold'``.
+                    - ``'font.style'``: ``'normal'``, ``'italic'``, or
+                        ``'oblique'``.
+
                 - ``edge_linecolor``: Set edge colors (default Matplotlib line
                     color).
                 - ``transparent`` (default ``False``) makes the figure and axes
@@ -801,6 +820,8 @@ cdef class PGraph:
                 (i.e., if ``output_type='text/plain'`` and ``label_type`` is not
                 set to ``'index'``).
             ValueError: if an unsupported keyword argument is given.
+            ValueError: if ``vertex_label_fontconfig`` contains an unsupported
+                key.
             RuntimeError: if C-layer graph datastructure is uninitialized.
             ImportError: if dependencies from Matplotlib fail to be imported
                 for image output.
@@ -948,6 +969,7 @@ cdef class PGraph:
             import matplotlib.pyplot as plt
             from matplotlib.patches import FancyBboxPatch
             from matplotlib.collections import PatchCollection
+            from matplotlib.font_manager import FontProperties
         except ImportError as matplotlib_import_error:
             raise ImportError(
                 "planarity: draw() method failed, unable to import "
@@ -960,7 +982,12 @@ cdef class PGraph:
         valid_draw_kwargs = (
             'figsize', 'dpi', 'pad_inches', 'facecolor', 'transparent',
             'vertex_facecolor', 'vertex_bordercolor', 'vertex_label_facecolor',
-            'vertex_label_bordercolor', 'edge_linecolor',
+            'vertex_label_bordercolor', 'vertex_label_text.color',
+            'vertex_label_fontconfig', 'edge_linecolor',
+        )
+        valid_fontconfig_keys = (
+            'font.family', 'font.serif', 'font.sans-serif', 'font.size',
+            'font.weight', 'font.style',
         )
 
         figsize = (6.4, 4.8)
@@ -979,6 +1006,15 @@ cdef class PGraph:
                 dpi = value
             elif key == 'pad_inches':
                 pad_inches = value
+
+        fontconfig = kwargs.get('vertex_label_fontconfig') or {}
+        for key in fontconfig:
+            if key not in valid_fontconfig_keys:
+                raise ValueError(
+                    f"planarity: '{key}' is not a supported "
+                    "vertex_label_fontconfig key. Supported keys are: "
+                    f"{valid_fontconfig_keys}."
+                )
 
         ###################################
         # Initialize the figure to be drawn
@@ -1048,6 +1084,25 @@ cdef class PGraph:
             renderer = fig.canvas.get_renderer()
             inv = ax.transData.inverted()
 
+            # Expand the generic families here, rather than temporarily changing
+            # Matplotlib's rcParams, because those are read again whenever the
+            # figure is rendered, which the caller may do after draw() returns.
+            families = fontconfig.get('font.family', plt.rcParams['font.family'])
+            if isinstance(families, str):
+                families = [families]
+            font_names = []
+            for family in families:
+                names = fontconfig.get(f'font.{family}', [])
+                font_names += [names] if isinstance(names, str) else names
+                font_names.append(family)
+
+            label_font = FontProperties(
+                family=font_names,
+                size=fontconfig.get('font.size'),
+                weight=fontconfig.get('font.weight'),
+                style=fontconfig.get('font.style'),
+            )
+
             for n, (x, y) in node_labels.items():
                 xb, xe = vertex_bounds[n]
                 box_width = xe - xb
@@ -1060,6 +1115,8 @@ cdef class PGraph:
                     x, y, full_label,
                     horizontalalignment='center',
                     verticalalignment='center',
+                    color=kwargs.get('vertex_label_text.color', 'black'),
+                    fontproperties=label_font,
                     bbox = dict(
                         boxstyle='round',
                         ec=kwargs.get('vertex_label_bordercolor', 'black'),

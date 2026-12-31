@@ -302,3 +302,40 @@ class TestPlanarityExpressDraw:
                 label_type="index",
             )
         assert output.read_text() == "keep this"
+
+    def test_vertex_label_text_color(self, draw):
+        draw(**{"vertex_label_text.color": "#0000ff"})
+        assert {text.get_color() for text in plt.gca().texts} == {"#0000ff"}
+        draw()
+        assert {text.get_color() for text in plt.gca().texts} == {"black"}
+
+    def test_vertex_label_fontconfig(self, draw):
+        draw(
+            vertex_label_fontconfig={
+                "font.family": "serif",
+                "font.serif": ["DejaVu Serif"],
+                "font.size": 18,
+                "font.weight": "bold",
+                "font.style": "italic",
+            }
+        )
+        texts = plt.gca().texts
+        assert len(texts) == 5
+        for text in texts:
+            assert text.get_fontfamily() == ["DejaVu Serif", "serif"]
+            assert text.get_fontname() == "DejaVu Serif"
+            assert text.get_fontsize() == 18
+            assert text.get_fontweight() == "bold"
+            assert text.get_fontstyle() == "italic"
+
+    def test_vertex_label_fontconfig_defaults(self, draw):
+        draw(vertex_label_fontconfig={"font.family": "DejaVu Sans Mono"})
+        for text in plt.gca().texts:
+            assert text.get_fontname() == "DejaVu Sans Mono"
+            assert text.get_fontsize() == matplotlib.rcParams["font.size"]
+            assert text.get_fontweight() == "normal"
+            assert text.get_fontstyle() == "normal"
+
+    def test_unsupported_fontconfig_key(self, draw):
+        with pytest.raises(ValueError, match=r"font\.colour"):
+            draw(vertex_label_fontconfig={"font.colour": "red"})
